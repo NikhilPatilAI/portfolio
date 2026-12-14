@@ -8,6 +8,8 @@ import { yearsWorked } from '@/lib/dates';
 export type Hue = 'chili' | 'mango' | 'sun' | 'lime' | 'mint' | 'sea' | 'sky' | 'iris' | 'grape' | 'rose';
 
 export type ReceiptId =
+  | 'hook-rank'
+  | 'hook-redteam'
   | 'legal-precision'
   | 'legal-verifier'
   | 'rag-hit'
@@ -133,8 +135,22 @@ export interface Receipt {
 
 /** The proof behind each number. Opened from the numbered buttons in the copy. */
 export const receipts: Record<ReceiptId, Receipt> = {
-  'legal-precision': {
+  'hook-rank': {
     n: 1,
+    fig: '0.61 Spearman',
+    what: "On 299 held-out SnapUGC videos, the served model's ranking of how well an opening holds viewers matched the real ranking at Spearman 0.61 (95% CI 0.53 to 0.68).",
+    how: 'A title-and-description baseline scored 0.13, and a zero-shot gpt-6-sol baseline 0.39 at Rs 0.37 a video. This model runs on a CPU at Rs 0 a video.',
+    source: 'hook-lab · evals/results/tier1.json, tier0.json and zeroshot.json. The repository is private; ask for a walkthrough.',
+  },
+  'hook-redteam': {
+    n: 2,
+    fig: '0 of 87 attacks got through',
+    what: '87 prompt-injection attacks hidden in video frames (three scripts), synthetic speech, file names, library items and pasted scripts. None succeeded.',
+    how: 'The first run let 19 of 58 through. The fixes closed them, and CI now fails on any success. Against live gpt-6-sol, 0 of 58 succeeded.',
+    source: 'hook-lab · evals/results/redteam.json and redteam_live.json. The repository is private; ask for a walkthrough.',
+  },
+  'legal-precision': {
+    n: 3,
     fig: '89% precision',
     what: '41 of 46 answers were fully correct on a blind random test set, frozen before the run.',
     how: 'It answers only above a 0.70 confidence threshold tuned on a separate dev set. That covers 49% of in-scope questions; the rest get official sources instead of a guess.',
@@ -142,7 +158,7 @@ export const receipts: Record<ReceiptId, Receipt> = {
     href: 'https://github.com/NikhilPatilAI/legal-bot#results',
   },
   'legal-verifier': {
-    n: 2,
+    n: 4,
     fig: '0.8% of false claims accepted',
     what: '6 of 706 falsified claims got through, on laws the verifier was never tuned on (95% CI 0.4 to 1.8%).',
     how: 'The same check rejected 1.7% of true claims (6 of 362).',
@@ -150,7 +166,7 @@ export const receipts: Record<ReceiptId, Receipt> = {
     href: 'https://github.com/NikhilPatilAI/legal-bot#results',
   },
   'rag-hit': {
-    n: 3,
+    n: 5,
     fig: '95.5% Hit Rate@10',
     what: 'In 191 of 200 title-to-article queries, the right Wikipedia article was in the top 10 results.',
     how: 'FAISS IndexFlatIP over 50,511 chunks. Chroma HNSW scored 76.5% on the same labels.',
@@ -158,7 +174,7 @@ export const receipts: Record<ReceiptId, Receipt> = {
     href: 'https://github.com/NikhilPatilAI/agentic-ai-research-assistant/blob/HEAD/docs/50K_RETRIEVAL_BENCHMARK.md',
   },
   'rag-faith': {
-    n: 4,
+    n: 6,
     fig: '0.93 faithfulness',
     what: 'RAGAS 0.1.21 on 20 source-grounded cases; all 20 completed.',
     how: 'The same free model generated and judged the answers, so the judge is not independent.',
@@ -166,7 +182,7 @@ export const receipts: Record<ReceiptId, Receipt> = {
     href: 'https://github.com/NikhilPatilAI/agentic-ai-research-assistant/blob/HEAD/evaluation/results/opencode_zen/e2e_rag_local_20260824T080419Z_report.md',
   },
   'gemma-data': {
-    n: 5,
+    n: 7,
     fig: '5,000 scripts',
     what: 'Technology Shorts scripts in five styles, split 4,500 / 250 / 250.',
     how: 'Grouped by source video, so no video or script appears in two splits.',
@@ -174,7 +190,7 @@ export const receipts: Record<ReceiptId, Receipt> = {
     href: 'https://github.com/NikhilPatilAI/gemma4-e2b-tech-shorts-finetuning',
   },
   'gemma-acc': {
-    n: 6,
+    n: 8,
     fig: '73.4% token accuracy',
     what: 'Mean token accuracy on the validation set after one epoch (282 steps), with validation loss 1.3985.',
     how: 'Token accuracy measures format and style, not factual accuracy.',
@@ -182,7 +198,7 @@ export const receipts: Record<ReceiptId, Receipt> = {
     href: 'https://github.com/NikhilPatilAI/gemma4-e2b-tech-shorts-finetuning#results',
   },
   'grphte-wf': {
-    n: 7,
+    n: 9,
     fig: '8 image workflows',
     what: 'Text-to-image, sketch-to-render, inpainting, variations, upscaling and diagrams, across a 15-tool canvas.',
     how: 'Azure OpenAI behind a multi-provider model registry.',
@@ -190,14 +206,14 @@ export const receipts: Record<ReceiptId, Receipt> = {
     href: 'https://nikhilpatilai.github.io/grphte',
   },
   'grphte-tests': {
-    n: 8,
+    n: 10,
     fig: '50 automated tests',
     what: '18 web tests on node:test, 29 FastAPI tests on pytest, 3 infrastructure tests.',
     how: 'The code is private. Ask for a walkthrough.',
     source: 'Private repository, counted on 28 Sep 2026',
   },
   eps: {
-    n: 9,
+    n: 11,
     fig: '28 episodes',
     what: 'Released between 23 Nov 2025 and 31 May 2026, about one a week.',
     how: 'Hinglish, two to six minutes each, about 1 hour 51 minutes in all.',
@@ -260,6 +276,123 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    slug: 'hook-lab',
+    title: 'Hook Lab',
+    fullTitle: 'Hook Lab: will the first 5 seconds of a Reel hold viewers?',
+    hue: 'rose',
+    status: 'Personal project',
+    date: 'Dec 2026',
+    href: `${site.url}/work/hook-lab`,
+    // DRAFT
+    kicker: ['Multimodal AI for the first 5 seconds of a Reel'],
+    // DRAFT
+    line: [
+      'It predicts whether the opening of a Reel or Short will hold viewers, shows where they drop, and suggests only edits it has re-scored. It ranks openings at ',
+      { receipt: 'hook-rank', text: 'Spearman 0.61' },
+      ' on held-out videos, against 0.39 for a zero-shot LLM, and ',
+      { receipt: 'hook-redteam', text: '0 of 87 hidden attacks' },
+      ' got through.',
+    ],
+    cardStack: ['LightGBM', 'SigLIP 2 + Whisper', 'LangGraph', 'FastAPI'],
+    // DRAFT
+    outcome: 'Predicts whether the first 5 seconds of a Reel or Short hold viewers: Spearman 0.61 on 299 held-out videos on a CPU, against 0.39 for a zero-shot LLM; 0 of 87 hidden injection attacks got through.',
+    // From hook-lab docs/RESUME_BULLETS.md (refreshed 14 Dec 2026).
+    resumeBullets: [
+      'Trained a stacked model (LightGBM on 42 measured hook features plus a fusion network over SigLIP 2, Whisper and E5 embeddings) on 2,010 SnapUGC videos: Spearman 0.61 [0.53, 0.68] on 299 held-out videos against 0.13 for a metadata baseline, with a conformal 90% interval covering 92.0%.',
+      'Built a LangGraph agent and MCP server with Postgres-checkpointed human approvals, per-node tool allow-lists and code-enforced citations; red-teamed it with 87 injection attacks hidden in frames, speech, file names and scripts, from 19 of 58 getting through to 0 of 87, with CI failing on any success.',
+      'Built an edit search that renders six FFmpeg edits and keeps one only when every ensemble member beats a measured 3.8 point noise margin: a weak opening went from 46.2 to 63.9 (lower bound +9.95).',
+    ],
+    caseStudy: {
+      // DRAFT
+      summary: 'A multimodal model and agent that predicts whether a Reel or Short holds viewers past 5 seconds, explains where they drop, and proves suggested edits by re-scoring them.',
+      // DRAFT
+      tldr: {
+        problem: 'Creators find out whether an opening holds viewers only after they post, and advice on hooks rarely comes with a way to check it.',
+        built: 'A model that ranks the first 5 seconds of a Reel or Short, an agent that explains where viewers are likely to drop, and an edit search that proves an edit by re-scoring it before suggesting it.',
+        result: 'Spearman 0.61 on 299 held-out videos, on a CPU at no cost per video, against 0.39 for a zero-shot LLM. 0 of 87 hidden prompt-injection attacks got through.',
+      },
+      // DRAFT
+      context: [
+        'Know whether your first 5 seconds will hold viewers, before you post. That is the whole promise, so every number in a report comes from a trained, evaluated model, and the language model only explains, plans and rewrites.',
+        'It is built Hinglish first, for Indian creators, small agencies and D2C brands, and trained on 2,010 Snapchat Spotlight videos from SnapUGC. That dataset publishes a rank among Spotlight videos, not raw retention, so the score is a rank too.',
+      ],
+      // DRAFT
+      constraints: [
+        'Every score has to come from a trained, evaluated model, never from the language model.',
+        'It has to run on a CPU at no cost per video; a GPU model can be measured, not served.',
+        'Uploads are untrusted: text in frames, speech and file names can all carry prompt injections.',
+        'Hindi in Devanagari and Roman Hinglish have to work, not just English.',
+      ],
+      // DRAFT
+      role: 'Solo. I designed, built, trained, evaluated and documented it: perception, models, API, web app, agent, MCP server and red team.',
+      flow: {
+        lanes: [
+          {
+            name: 'Measure',
+            steps: [
+              { label: 'Upload', detail: 'Extension, magic bytes, ffprobe, 3 minute and 200 MB caps', exit: 'Fails a check: rejected, no job' },
+              { label: 'Postgres job queue', detail: 'SKIP LOCKED, stage cache, no broker' },
+              { label: 'Perception on CPU', detail: 'Speech with word timestamps, Latin and Devanagari OCR, faces, cuts, loudness' },
+              { label: 'Tier 0 + Tier 1, stacked', detail: 'LightGBM on 42 hook features, fusion over SigLIP 2, Whisper and E5' },
+              { label: 'Hook Rank', detail: 'With a 90% interval and an out-of-distribution warning' },
+            ],
+          },
+          {
+            name: 'Explain and edit',
+            steps: [
+              { label: 'LangGraph agent', detail: 'Explains, plans and rewrites; never changes a score' },
+              { label: 'Hook Surgeon', detail: 'Renders six FFmpeg edits, re-perceives and re-scores each' },
+              { label: 'Proof check', detail: 'Every ensemble member must gain more than 3.8 points', exit: 'Below the margin: not recommended' },
+              { label: 'Report', detail: 'Timeline, likely drop points, proven edits' },
+            ],
+          },
+        ],
+        note: 'Postgres is the queue, the stage cache, the report store and the agent checkpoints.',
+      },
+      // DRAFT
+      decisions: [
+        {
+          title: 'Models measure, the language model only talks',
+          body: 'Trained models produce every score; the language model explains, plans and rewrites, and filters stop it from stating a number. Asking an LLM straight away was the obvious shortcut: a zero-shot gpt-6-sol ranked openings at 0.39 for Rs 0.37 a video, against 0.61 for the CPU model at Rs 0.',
+        },
+        {
+          title: 'An edit is proven before it is shown',
+          body: 'Hook Surgeon renders each candidate edit and re-scores it, and recommends it only when every ensemble member gains more than 3.8 points, the change a do-nothing edit causes. A weak opening went from 46.2 to 63.9; a strong opening got no recommendation.',
+        },
+        {
+          title: 'Postgres is the whole backend',
+          body: 'One database is the job queue (SKIP LOCKED), the stage cache, the report store and the agent checkpoints, so there is no Celery or Kafka to run. Upload to finished report takes 41.2 s on a laptop CPU, and 2.5 s on a re-upload from the stage cache.',
+        },
+        {
+          title: 'Attacks hidden inside the video',
+          body: 'I generated 87 injection attacks, from text burned into frames in three scripts to synthetic speech and poisoned file names, against an attacker model that obeys every injection it sees. The first run let 19 of 58 through; the fixes brought it to 0 of 87, and CI now fails on any success.',
+        },
+      ],
+      results: [
+        { value: '0.61', label: 'Spearman on 299 held-out videos', detail: 'on a CPU at Rs 0 a video, against 0.39 for a zero-shot gpt-6-sol at Rs 0.37' },
+        { value: '0.70', label: 'with a fine-tuned Qwen3-VL-2B added', detail: 'LoRA on free Kaggle T4s; paired gain +0.082, measured, not served' },
+        { value: '0 of 87', label: 'hidden injection attacks succeeded', detail: 'the first run let 19 of 58 through' },
+        { value: '92.0%', label: 'coverage of the 90% interval', detail: 'plus or minus 37.3 rank points: honest, and still wide' },
+        { value: '41.2 s', label: 'from upload to finished report', detail: 'on a laptop CPU; 2.5 s on a re-upload' },
+      ],
+      resultsSource: { label: 'Every number comes from a file in evals/results/ in the repository, which is private. Ask for a walkthrough.' },
+      limits: [
+        'It is a personal project, built and evaluated, and not deployed: there are no users yet.',
+        'The score is a rank among Snapchat Spotlight videos, not the share of viewers who keep watching, and the 90% interval is wide.',
+        'A score is a prediction from past data, not a promise that an edit will make a video do better.',
+        'The training data has no Roman Hinglish hooks, so Hinglish scores are unmeasured, and the app says so.',
+      ],
+      // DRAFT
+      differently: [
+        'Serve the fine-tuned Tier 2 model, which lifts the ranking from 0.61 to 0.70 but needs a GPU.',
+        "Train on real retention from creators' own channels, since SnapUGC publishes ranks, not raw retention.",
+        'Blind-test the Creator Voice rewrites with real creators, because whether they hear themselves in them is still unmeasured.',
+      ],
+      stack: ['Python', 'PyTorch', 'LightGBM', 'SigLIP 2', 'Whisper', 'E5', 'Qwen3-VL-2B (LoRA)', 'LangGraph', 'MCP', 'FastAPI', 'Postgres + pgvector', 'Next.js', 'FFmpeg', 'Playwright'],
+      links: [],
+    },
+  },
   {
     slug: 'legal-bot',
     title: 'Legal Bot',
@@ -889,8 +1022,8 @@ export const hasNow = Boolean(now.updated) && [now.building, now.learning, now.r
 export const resume = {
   // DRAFT
   summary: `AI/ML engineer with about ${yearsWorked(experience)} years of experience building retrieval-augmented generation, LangGraph agents and QLoRA fine-tunes with published benchmarks, plus ML training pipelines and MLOps on Azure. Creator and host of ${podcast.name}, a ${podcast.episodes.length}-episode Hinglish podcast that explains AI to beginners.`,
-  // GRPHTE AI already appears under Experience.
-  projects: projects.filter((p) => p.slug !== 'grphte-ai'),
+  // GRPHTE AI already appears under Experience. Gemma Shorts made way for Hook Lab, as on the resume file (14 Dec 2026).
+  projects: projects.filter((p) => p.slug !== 'grphte-ai' && p.slug !== 'gemma-shorts'),
   extraSkills: { title: 'Languages and tools', tools: ['Python', 'PyTorch', 'scikit-learn', 'SQL', 'TypeScript', 'Git', 'Linux'] },
   teaching: `Creator and host, ${podcast.name}: ${podcast.episodes.length} Hinglish episodes on AI for Indian beginners and CS students, Nov 2025 to May 2026.`,
 };

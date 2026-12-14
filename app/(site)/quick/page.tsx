@@ -2,8 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CopyEmail } from '@/components/copy-email';
 import { PageFrame } from '@/components/page-frame';
+import { ReceiptButton } from '@/components/rich-text';
 import { SiteHeader } from '@/components/site-header';
-import { certifications, education, experience, podcast, projects, site, socials, topSkills } from '@/data/content';
+import { ViewLink } from '@/components/view-toggle';
+import { cardReceipts, certifications, education, experience, podcast, projects, receipts, site, socials, topSkills } from '@/data/content';
+import { tint } from '@/lib/style';
 
 export const metadata: Metadata = {
   title: 'Quick view',
@@ -20,7 +23,13 @@ export default function QuickView() {
       <main id="content" className="gutter">
         <div className="quick">
           <section className="quick-lead" aria-labelledby="quickName">
-            <p className="label">Quick view</p>
+            {/* Someone who chose Quick view once lands here from / on later visits, so the page says where they are. */}
+            <p className="quick-note">
+              <span className="label">Quick view</span>
+              <span>
+                Everything on one page, no motion. <ViewLink to="story">See the full story</ViewLink>
+              </span>
+            </p>
             <h1 id="quickName">{site.name}</h1>
             <p>
               <b>{site.role}</b> · {site.location} · {site.experience}
@@ -50,9 +59,9 @@ export default function QuickView() {
 
           <section aria-labelledby="quickProjects">
             <h2 id="quickProjects">Projects</h2>
-            <ul className="quick-list">
+            <ul className="quick-list quick-projects">
               {projects.map((p) => (
-                <li key={p.slug}>
+                <li key={p.slug} style={tint(p.hue)}>
                   <span className="quick-when">
                     {p.status} · {p.date}
                   </span>
@@ -62,6 +71,14 @@ export default function QuickView() {
                     </Link>
                   </b>
                   <p>{p.outcome}</p>
+                  {cardReceipts(p).length ? (
+                    <p className="quick-receipts">
+                      <span className="label">Receipts</span>
+                      {cardReceipts(p).map((id) => (
+                        <ReceiptButton key={id} id={id} text={receipts[id].fig} />
+                      ))}
+                    </p>
+                  ) : null}
                 </li>
               ))}
             </ul>

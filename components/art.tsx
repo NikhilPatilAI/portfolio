@@ -35,6 +35,28 @@ const tiles = [0, 1, 2].flatMap((row) => [0, 1, 2].map((col) => ({ i: row * 3 + 
 const bars = [30, 82, 134];
 
 const art: Record<string, { still?: ReactNode; moving: ReactNode }> = {
+  // A Reel on a phone: the hold curve draws across the first seconds and dips where viewers leave, then a proven edit
+  // lands as a badge.
+  'hook-lab': {
+    still: (
+      <>
+        <rect x="56" y="12" width="88" height="156" rx="18" fill="#FFFFFF" fillOpacity="0.8" />
+        <rect x="68" y="150" width="64" height="6" rx="3" fill={INK} fillOpacity="0.18" />
+        <path d="M92 62v22l18-11z" fill={INK} fillOpacity="0.2" />
+      </>
+    ),
+    moving: (
+      <>
+        <Part className="la-curve" x={62} y={96} w={76} h={46}>
+          <path d="M68 104L80 106L90 108L98 126L108 130L120 132L132 134" pathLength="1" fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        </Part>
+        <Part className="la-end" x={120} y={124} w={60} h={60}>
+          <circle cx="150" cy="154" r="26" fill="#FFFFFF" />
+          <path d="M150 166v-22M140 152l10-10 10 10" fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        </Part>
+      </>
+    ),
+  },
   // A page of claims: a scan passes, each claim gets a tick or a cross, and the verified seal lands.
   'legal-bot': {
     still: (

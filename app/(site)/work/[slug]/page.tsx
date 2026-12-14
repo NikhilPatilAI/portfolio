@@ -64,11 +64,13 @@ export default async function CaseStudyPage({ params }: PageProps<'/work/[slug]'
               <div>
                 <dt>Links</dt>
                 <dd className="link-row">
-                  {cs.links.map((link) => (
-                    <a key={link.href} href={link.href} target="_blank" rel="noopener">
-                      {link.label} ↗
-                    </a>
-                  ))}
+                  {cs.links.length
+                    ? cs.links.map((link) => (
+                        <a key={link.href} href={link.href} target="_blank" rel="noopener">
+                          {link.label} ↗
+                        </a>
+                      ))
+                    : 'Private repository. Ask for a walkthrough.'}
                 </dd>
               </div>
             </dl>
@@ -223,13 +225,15 @@ export default async function CaseStudyPage({ params }: PageProps<'/work/[slug]'
                   <li key={s}>{s}</li>
                 ))}
               </ul>
-              <div className="link-row">
-                {cs.links.map((link) => (
-                  <a key={link.href} className="btn btn-soft" href={link.href} target="_blank" rel="noopener">
-                    {link.label} ↗
-                  </a>
-                ))}
-              </div>
+              {cs.links.length ? (
+                <div className="link-row">
+                  {cs.links.map((link) => (
+                    <a key={link.href} className="btn btn-soft" href={link.href} target="_blank" rel="noopener">
+                      {link.label} ↗
+                    </a>
+                  ))}
+                </div>
+              ) : null}
             </section>
 
             <nav aria-label="Next project">

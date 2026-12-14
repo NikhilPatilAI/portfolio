@@ -1,5 +1,6 @@
 import { projects, receipts, type Hue, type ReceiptId } from '@/data/content';
 import { tint } from '@/lib/style';
+import { ReceiptAnchor } from './receipt-anchor';
 
 /** The project whose copy cites a receipt lends it its color; anything else uses the podcast's iris. */
 function receiptHue(id: ReceiptId): Hue {
@@ -11,6 +12,7 @@ function receiptHue(id: ReceiptId): Hue {
 export function ReceiptSheets() {
   return (
     <>
+      <ReceiptAnchor />
       {(Object.keys(receipts) as ReceiptId[]).map((id) => {
         const r = receipts[id];
         return (

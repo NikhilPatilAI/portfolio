@@ -738,6 +738,16 @@
   .cards {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
   }
+  /* With an odd number of projects, the newest one leads across the full width instead of leaving a card alone on
+     the last row. */
+  @media (min-width: 1000px) {
+    .cards > .card:first-child:nth-last-child(odd) {
+      grid-column: 1 / -1;
+    }
+    .cards > .card:first-child:nth-last-child(odd) .card-line {
+      max-width: 62ch;
+    }
+  }
   .card,
   .kit {
     position: relative;
@@ -753,9 +763,33 @@
       0 1px 0 rgba(17, 19, 24, 0.06),
       0 18px 50px -24px rgba(17, 19, 24, 0.35);
   }
+  /* Two zones: the copy runs the full width on top, and the last row splits into the tech chips and the art's own
+     corner, so the drawing never sits under words or receipts. */
   .card {
+    --pad: clamp(22px, 3vw, 34px);
+    grid-template-columns: minmax(0, 1fr) clamp(130px, 30%, 210px);
     grid-template-rows: auto auto auto auto 1fr;
     min-height: 430px;
+  }
+  .card > :is(.card-top, .card-title, .card-kicker, .card-line) {
+    grid-column: 1 / -1;
+  }
+  .card > .card-stack {
+    grid-column: 1;
+    grid-row: 5;
+    padding-right: 0;
+  }
+  .card > .card-art {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    grid-column: 2;
+    grid-row: 5;
+    align-self: end;
+    /* Fills its column and bleeds a little past the card's corner, the way the drawings always have. */
+    width: calc(100% + var(--pad) + 12px);
+    max-width: none;
+    margin: 0 calc(-1 * (var(--pad) + 12px)) calc(-1 * (var(--pad) + 12px)) 0;
   }
   .card-art,
   .kit-art {
@@ -782,12 +816,14 @@
   }
   /* On phones the copy runs the full width of the card, so the art steps back into the corner. */
   @media (max-width: 559px) {
-    .card-art,
     .kit-art {
       right: -30px;
       bottom: -30px;
       width: 44%;
       opacity: 0.6;
+    }
+    .card {
+      grid-template-columns: minmax(0, 1fr) 112px;
     }
   }
   .card-top {
@@ -837,6 +873,13 @@
   .card .receipt {
     position: relative;
     z-index: 2;
+  }
+  /* A tap near a number opens its receipt, not the case study: each receipt and plain-words term carries an invisible
+     hit area at least 44px tall that sits above the card's link cover. */
+  .card :is(.receipt, .gloss)::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 22px) -6px;
   }
   .card-title a:focus-visible {
     outline: none;
@@ -930,6 +973,20 @@
   .sheet[popover]:popover-open {
     display: grid;
     gap: 10px;
+  }
+  /* Desktop: the receipt opens under the number that asked for it (the anchor is set by components/receipt-anchor.tsx),
+     flipping above or to the left when there is no room. Phones keep the sheet at the bottom of the screen, by the thumb. */
+  @supports (position-area: bottom) {
+    @media (min-width: 700px) {
+      .sheet[popover][data-anchored] {
+        position-anchor: --receipt;
+        inset: auto;
+        margin: 10px 0;
+        position-area: bottom span-right;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+        max-height: min(560px, calc(100svh - 120px));
+      }
+    }
   }
   .sheet::backdrop {
     background: transparent;
@@ -2160,6 +2217,51 @@
     margin: 0;
     color: var(--color-ink-soft);
   }
+  /* Where the reader is, and the way back to the full page. */
+  .quick-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    width: fit-content;
+    margin: 0;
+    padding: 8px 14px 8px 8px;
+    border-radius: 999px;
+    background: var(--color-t-sun);
+    font-size: 0.95rem !important;
+  }
+  .quick-note .label {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .quick-note a {
+    font-weight: 700;
+  }
+  /* Each project in its own color, as on the Story page, with the numbers that open their receipts. */
+  .quick-projects li {
+    gap: 6px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    background: var(--c);
+  }
+  .quick-projects p,
+  .quick-projects .quick-when {
+    color: var(--color-ink);
+  }
+  .quick-receipts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px !important;
+  }
+  .quick-receipts .receipt {
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
   .quick-when {
     font: 600 0.78rem/1.4 var(--font-mono);
     letter-spacing: 0.04em;
@@ -2375,6 +2477,17 @@
       box-shadow:
         0 0 0 1.5px var(--color-ink),
         0 10px 30px -12px rgba(17, 19, 24, 0.4);
+    }
+    .view-toggle {
+      transition:
+        translate 0.35s var(--ease-move),
+        opacity 0.25s var(--ease-move);
+    }
+    /* Out of the way while the reader scrolls down; back on the first scroll up. */
+    .view-toggle.is-tucked {
+      translate: -50% calc(100% + 24px);
+      opacity: 0;
+      pointer-events: none;
     }
     /* Floating over the page, the switch keeps its strong ink state so it reads against any section. */
     .view-toggle a {
