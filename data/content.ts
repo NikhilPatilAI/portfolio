@@ -107,7 +107,7 @@ export const sections = {
   about: { tag: 'About', title: 'Evidence over adjectives.' },
   // DRAFT
   experience: { tag: 'Experience', title: 'Where I have built things.', sub: `About ${yearsWorked(experience)} years across an AI startup, a contract and an internship.` },
-  stack: { tag: 'Stack', title: 'The tools I reach for.', sub: 'Grouped by what they do. Blues are LLMs and agents, greens are computer vision, and warm colors are MLOps.' },
+  stack: { tag: 'Stack', title: 'The tools I reach for.', sub: 'Grouped by what they do: purple for LLMs and agents, green for computer vision, yellow for MLOps and cloud.' },
   teaching: { tag: 'Teaching' },
   // DRAFT
   beyond: { tag: 'Beyond code', title: 'Off the keyboard.' },
@@ -137,7 +137,7 @@ export interface Receipt {
 export const receipts: Record<ReceiptId, Receipt> = {
   'hook-rank': {
     n: 1,
-    fig: '0.61 Spearman',
+    fig: 'Spearman 0.61',
     what: "On 299 held-out SnapUGC videos, the served model's ranking of how well an opening holds viewers matched the real ranking at Spearman 0.61 (95% CI 0.53 to 0.68).",
     how: 'A title-and-description baseline scored 0.13, and a zero-shot gpt-6-sol baseline 0.39 at Rs 0.37 a video. This model runs on a CPU at Rs 0 a video.',
     source: 'hook-lab · evals/results/tier1.json, tier0.json and zeroshot.json. The repository is private; ask for a walkthrough.',
@@ -159,7 +159,7 @@ export const receipts: Record<ReceiptId, Receipt> = {
   },
   'legal-verifier': {
     n: 4,
-    fig: '0.8% of false claims accepted',
+    fig: '0.8% of false claims got through',
     what: '6 of 706 falsified claims got through, on laws the verifier was never tuned on (95% CI 0.4 to 1.8%).',
     how: 'The same check rejected 1.7% of true claims (6 of 362).',
     source: 'legal-bot · README › Results',
@@ -290,9 +290,9 @@ export const projects: Project[] = [
     line: [
       'It predicts whether the opening of a Reel or Short will hold viewers, shows where they drop, and suggests only edits it has re-scored. It ranks openings at ',
       { receipt: 'hook-rank', text: 'Spearman 0.61' },
-      ' on held-out videos, against 0.39 for a zero-shot LLM, and ',
-      { receipt: 'hook-redteam', text: '0 of 87 hidden attacks' },
-      ' got through.',
+      ' on held-out videos, against 0.39 for a zero-shot LLM. Of the injection attacks hidden in test videos, ',
+      { receipt: 'hook-redteam', text: '0 of 87 attacks got through' },
+      '.',
     ],
     cardStack: ['LightGBM', 'SigLIP 2 + Whisper', 'LangGraph', 'FastAPI'],
     // DRAFT
@@ -407,12 +407,12 @@ export const projects: Project[] = [
       'Built on 5,082 official legal PDFs, it answers only from those sources and cites the exact page. A checker blocks made-up facts. On a blind test it reached ',
       { receipt: 'legal-precision', text: '89% precision' },
       ', and only ',
-      { receipt: 'legal-verifier', text: '0.8% of false claims' },
-      ' got through.',
+      { receipt: 'legal-verifier', text: '0.8% of false claims got through' },
+      '.',
     ],
     cardStack: ['TypeScript', 'Azure OpenAI', 'SQLite FTS5', 'Docker'],
     // DRAFT
-    outcome: 'Answers Indian law questions only from official PDFs and checks every claim: 89% precision on a blind test, 0.8% of false claims accepted.',
+    outcome: 'Answers Indian law questions only from official PDFs and checks every claim: 89% precision on a blind test, and only 0.8% of false claims got through.',
     // DRAFT
     resumeBullets: [
       'Built retrieval-augmented question answering over a corpus of 5,082 official Indian legal PDFs, citing the exact document and page for every answer.',
@@ -545,11 +545,9 @@ export const projects: Project[] = [
     kicker: ['Four agents that research, retrieve, fact-check and write'],
     // DRAFT
     line: [
-      'A LangGraph pipeline with published benchmarks. The right source article lands in the top 10 results ',
-      { receipt: 'rag-hit', text: '95.5% of the time' },
-      ' (',
-      { gloss: 'hit', text: 'Hit Rate@10' },
-      '), and its answers score ',
+      'A LangGraph pipeline with published benchmarks. The right source article lands in the top 10 results for a ',
+      { receipt: 'rag-hit', text: '95.5% Hit Rate@10' },
+      ', and its answers score ',
       { receipt: 'rag-faith', text: '0.93 faithfulness' },
       '.',
     ],
@@ -1029,15 +1027,22 @@ export const resume = {
 };
 
 /** The /links page: one tap from your Instagram bio to everything else. */
-export const linkHub = [
-  { label: 'Portfolio', href: '/', hue: 'sky' as Hue, note: 'Projects with receipts' },
-  { label: 'Resume', href: '/resume', hue: 'mango' as Hue, note: 'Web page or PDF, no phone number' },
-  { label: 'AI, but Simple on Spotify', href: 'https://open.spotify.com/show/6xxWrNSItSJwd5UBznvQNw', hue: 'mint' as Hue, note: '28 episodes in Hinglish' },
-  { label: 'AI, but Simple on YouTube', href: 'https://www.youtube.com/channel/UCpakmXio90uAd4RBZqimG8Q', hue: 'chili' as Hue },
-  { label: 'Podcast Instagram', href: 'https://www.instagram.com/aibutsimple.studio/', hue: 'grape' as Hue, note: '@aibutsimple.studio' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nikhilsatyawanpatil/', hue: 'iris' as Hue },
-  { label: 'GitHub', href: 'https://github.com/NikhilPatilAI', hue: 'lime' as Hue },
-  { label: 'Instagram', href: 'https://www.instagram.com/nikhilpatil.ai/', hue: 'rose' as Hue, note: '@nikhilpatil.ai' },
+/** label is the full name Ask uses; short is what /links shows under its group heading. */
+export const linkGroups = [
+  { id: 'main', title: '' },
+  { id: 'podcast', title: 'The podcast: AI, but Simple' },
+  { id: 'me', title: 'Me' },
+] as const;
+
+export const linkHub: { label: string; short: string; group: (typeof linkGroups)[number]['id']; href: string; hue: Hue; note?: string }[] = [
+  { label: 'Portfolio', short: 'Portfolio', group: 'main', href: '/', hue: 'sky', note: 'Projects with receipts' },
+  { label: 'Resume', short: 'Resume', group: 'main', href: '/resume', hue: 'mango', note: 'Web page or PDF, no phone number' },
+  { label: 'AI, but Simple on Spotify', short: 'Spotify', group: 'podcast', href: 'https://open.spotify.com/show/6xxWrNSItSJwd5UBznvQNw', hue: 'mint', note: '28 episodes in Hinglish' },
+  { label: 'AI, but Simple on YouTube', short: 'YouTube', group: 'podcast', href: 'https://www.youtube.com/channel/UCpakmXio90uAd4RBZqimG8Q', hue: 'chili' },
+  { label: 'Podcast Instagram', short: 'Instagram', group: 'podcast', href: 'https://www.instagram.com/aibutsimple.studio/', hue: 'grape', note: '@aibutsimple.studio' },
+  { label: 'LinkedIn', short: 'LinkedIn', group: 'me', href: 'https://www.linkedin.com/in/nikhilsatyawanpatil/', hue: 'iris' },
+  { label: 'GitHub', short: 'GitHub', group: 'me', href: 'https://github.com/NikhilPatilAI', hue: 'lime' },
+  { label: 'Instagram', short: 'Instagram', group: 'me', href: 'https://www.instagram.com/nikhilpatil.ai/', hue: 'rose', note: '@nikhilpatil.ai' },
   // TODO: ask Nikhil for the latest Reel or Short to feature here.
 ];
 

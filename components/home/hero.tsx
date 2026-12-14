@@ -52,7 +52,6 @@ export function Hero() {
               {site.experience}
             </li>
           </ul>
-          <div className="spectrum-bar" aria-hidden="true" />
         </div>
       </div>
     </section>

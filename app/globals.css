@@ -189,7 +189,8 @@
     height: 6px;
     border-radius: 999px;
     overflow: hidden;
-    background: var(--rainbow);
+    /* The full spectrum is kept for two moments, the tagline underline and "Let's talk."; every other bar is ink. */
+    background: var(--color-ink);
   }
   .btn {
     display: inline-flex;
@@ -572,7 +573,7 @@
     bottom: 0;
     height: 3px;
     width: var(--p, 0%);
-    background: var(--rainbow);
+    background: var(--color-sun);
   }
   .keep {
     white-space: nowrap;
@@ -642,9 +643,6 @@
     flex-wrap: wrap;
     gap: 8px;
   }
-  .hero .spectrum-bar {
-    width: min(260px, 40vw);
-  }
 
   /* Ribbons */
   .ribbons {
@@ -661,7 +659,8 @@
   .ribbon-a {
     position: relative;
     z-index: 1;
-    background: var(--rainbow);
+    background: var(--color-ink);
+    color: var(--color-paper);
     transform: rotate(-2.4deg);
     box-shadow: 0 16px 30px -20px rgba(17, 19, 24, 0.5);
   }
@@ -712,6 +711,9 @@
     height: clamp(12px, 1.2vw, 18px);
     border-radius: 50%;
     background: var(--color-ink);
+  }
+  .ribbon-a .ribbon-track i {
+    background: var(--color-sun);
   }
   .ribbon-b span:nth-of-type(7n + 1) { color: var(--color-chili-d); }
   .ribbon-b span:nth-of-type(7n + 2) { color: var(--color-mango-d); }
@@ -1779,7 +1781,8 @@
     width: 110%;
     aspect-ratio: 1;
     translate: -50% -50%;
-    background: conic-gradient(var(--color-s1), var(--color-s2), var(--color-s3), var(--color-s4), var(--color-s5), var(--color-s6), var(--color-s7), var(--color-s8), var(--color-s9), var(--color-s10), var(--color-s1));
+    /* An ink ring with one sun-yellow arc that travels around it as the ring turns. */
+    background: conic-gradient(var(--color-ink) 0 58%, var(--color-sun) 72% 86%, var(--color-ink) 100%);
   }
   .email-btn::after {
     content: '';
@@ -1908,6 +1911,9 @@
     padding: 22px 24px;
     border-radius: 24px;
     background: var(--c);
+    box-shadow:
+      0 0 0 2px var(--color-ink),
+      6px 6px 0 0 var(--color-ink);
   }
   .tldr p {
     margin: 0;
@@ -2014,6 +2020,11 @@
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   }
+  /* Four decisions sit two by two instead of leaving one alone on a row. */
+  .decisions:has(> li:nth-child(4):last-child) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  }
+  /* Sticker cards like the home page: an ink outline and a hard shadow, with the project's color as a marker. */
   .decisions li {
     display: grid;
     gap: 10px;
@@ -2022,14 +2033,25 @@
     border-radius: 24px;
     background: var(--color-paper);
     box-shadow:
-      0 0 0 1px var(--color-line),
-      0 16px 40px -28px rgba(17, 19, 24, 0.5);
-    border-top: 8px solid var(--c);
+      0 0 0 2px var(--color-ink),
+      6px 6px 0 0 var(--color-ink);
   }
   .decisions h3 {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
     margin: 0;
     font: 800 1.25rem/1.2 var(--font-sans);
     letter-spacing: -0.015em;
+  }
+  .decisions h3::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background: var(--c);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
   }
   .decisions p {
     margin: 0;
@@ -2118,6 +2140,9 @@
     padding: 22px;
     border-radius: 24px;
     background: var(--c);
+    box-shadow:
+      0 0 0 2px var(--color-ink),
+      6px 6px 0 0 var(--color-ink);
   }
   .results b {
     font: 800 clamp(2rem, 1.5rem + 2vw, 3rem) / 1 var(--font-sans);
@@ -2351,6 +2376,17 @@
   .hub small {
     font: 600 0.78rem/1.3 var(--font-mono);
     color: var(--color-ink-soft);
+  }
+  .hub-group {
+    display: grid;
+    gap: 10px;
+  }
+  .hub-group h2 {
+    margin: 8px 0 0;
+  }
+  .hub-main a {
+    min-height: 80px;
+    font-size: 1.35rem;
   }
 
   /* 404 */
@@ -2638,7 +2674,7 @@
     inset: 0 0 auto 0;
     z-index: 41;
     height: 5px;
-    background: var(--rainbow);
+    background: var(--color-ink);
     transform-origin: left center;
     scale: 0 1;
     pointer-events: none;
@@ -3367,7 +3403,7 @@
   }
   .palette-stripe {
     height: 8px;
-    background: var(--rainbow);
+    background: var(--color-sun);
   }
   .palette-search {
     display: block;
@@ -3396,6 +3432,17 @@
     border-radius: 14px;
     cursor: pointer;
     font-weight: 700;
+  }
+  .palette-list li.palette-group {
+    padding: 14px 14px 6px;
+    cursor: default;
+    font: 600 0.72rem/1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+  .palette-list li.palette-group:first-child {
+    padding-top: 6px;
   }
   .palette-list li[aria-selected='true'] {
     background: var(--c, var(--color-t-sky));
@@ -3671,7 +3718,7 @@
     border-radius: 999px;
     background: var(--color-grape);
     color: var(--color-ink);
-    font: 600 0.68rem/1 var(--font-mono);
+    font: 600 0.75rem/1 var(--font-mono);
     letter-spacing: 0.06em;
   }
   @media (max-width: 699px) {

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CopyEmail } from '@/components/copy-email';
-import { linkHub, site } from '@/data/content';
+import { linkGroups, linkHub, site } from '@/data/content';
 import { tint } from '@/lib/style';
 
 export const metadata: Metadata = {
@@ -23,30 +23,39 @@ export default function LinksPage() {
           {site.role} · {site.location}
         </p>
       </div>
-      <ul className="hub">
-        {linkHub.map((item) => {
-          const internal = item.href.startsWith('/');
-          const inner = (
-            <>
-              {item.label}
-              {item.note ? <small>{item.note}</small> : null}
-            </>
-          );
-          return (
-            <li key={item.label}>
-              {internal ? (
-                <Link href={item.href} style={tint(item.hue)}>
-                  {inner}
-                </Link>
-              ) : (
-                <a href={item.href} target="_blank" rel="noopener" style={tint(item.hue)}>
-                  {inner}
-                </a>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {/* Portfolio and Resume first and larger, then the podcast's channels, then mine, so the two Instagrams never
+          sit side by side. */}
+      {linkGroups.map((group) => (
+        <section key={group.id} className="hub-group" aria-label={group.title || 'Portfolio and resume'}>
+          {group.title ? <h2 className="label">{group.title}</h2> : null}
+          <ul className={group.id === 'main' ? 'hub hub-main' : 'hub'}>
+            {linkHub
+              .filter((item) => item.group === group.id)
+              .map((item) => {
+                const internal = item.href.startsWith('/');
+                const inner = (
+                  <>
+                    {item.short}
+                    {item.note ? <small>{item.note}</small> : null}
+                  </>
+                );
+                return (
+                  <li key={item.label}>
+                    {internal ? (
+                      <Link href={item.href} style={tint(item.hue)}>
+                        {inner}
+                      </Link>
+                    ) : (
+                      <a href={item.href} target="_blank" rel="noopener" style={tint(item.hue)}>
+                        {inner}
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+      ))}
       <CopyEmail email={site.email} />
     </main>
   );

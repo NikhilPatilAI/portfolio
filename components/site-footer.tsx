@@ -14,6 +14,8 @@ function StickerLetters({ text }: { text: string }) {
     <span className="talk-letters" aria-hidden="true">
       {text.split(' ').map((word, w) => (
         <span key={w} className="talk-word">
+          {/* Collapses inside the flex row; it is there so the heading's text reads as words. */}
+          {w > 0 ? ' ' : null}
           {Array.from(word).map((ch, i) => (
             <span key={i} className="talk-ch" style={{ color: `var(${letterColors[n++ % letterColors.length]})` }}>
               {ch}
@@ -34,8 +36,8 @@ export function SiteFooter() {
         <span className="tag" style={tint('grape')}>
           {sections.contact.tag}
         </span>
-        <h2 className="talk">
-          <span className="sr-only">{sections.contact.title}</span>
+        {/* One accessible name, the label: the sticker letters are hidden from assistive tech, so it is read once. */}
+        <h2 className="talk" aria-label={sections.contact.title}>
           <StickerLetters text={sections.contact.title} />
         </h2>
         <CopyEmail email={site.email} />

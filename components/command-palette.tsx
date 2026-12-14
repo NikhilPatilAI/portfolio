@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { hasNow, podcast, projects, site, socials, type Hue } from '@/data/content';
 import { AskPanel } from './ask-panel';
 import { isMotionReduced, toggleMotion } from '@/lib/motion-pref';
@@ -62,6 +62,12 @@ function listCommands(copied: boolean, reduced: boolean): Command[] {
   ];
 }
 
+// The list is shown in groups, in this order, each under a small heading, so 20+ commands scan at a glance.
+const GROUPS = ['Ask', 'Projects', 'Sections', 'Pages', 'Elsewhere', 'Settings'] as const;
+const groupOf = (c: Command): (typeof GROUPS)[number] =>
+  ({ AI: 'Ask', Project: 'Projects', Section: 'Sections', Page: 'Pages', File: 'Pages', External: 'Elsewhere' } as const)[c.hint as 'AI'] ?? 'Settings';
+const byGroup = (list: Command[]) => [...list].sort((a, b) => GROUPS.indexOf(groupOf(a)) - GROUPS.indexOf(groupOf(b)));
+
 // Typing something that reads like a question offers to ask it, above the matching commands.
 const looksLikeQuestion = (q: string) => q.includes('?') || q.split(/\s+/).length >= 3;
 
@@ -87,10 +93,10 @@ export default function CommandPalette({ mode, onMode, onClose }: { mode: Palett
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     const all = listCommands(copied, reduced);
-    if (!q) return all;
+    if (!q) return byGroup(all);
     const found = all.filter((c) => `${c.label} ${c.keywords ?? ''} ${c.hint}`.toLowerCase().includes(q));
     const askIt: Command = { label: `Ask Nikhil: “${query.trim()}”`, hint: 'AI', hue: 'grape', action: { kind: 'ask', question: query.trim() } };
-    return looksLikeQuestion(q) || !found.length ? [askIt, ...found] : found;
+    return byGroup(looksLikeQuestion(q) || !found.length ? [askIt, ...found] : found);
   }, [query, copied, reduced]);
   const current = Math.min(active, Math.max(0, results.length - 1));
 
@@ -204,18 +210,24 @@ export default function CommandPalette({ mode, onMode, onClose }: { mode: Palett
           {results.length ? (
             <ul className="palette-list" id={listId} role="listbox" aria-label="Commands">
               {results.map((c, i) => (
-                <li
-                  key={c.label}
-                  id={`${listId}-${i}`}
-                  role="option"
-                  aria-selected={i === current}
-                  style={tint(c.hue, 't-')}
-                  onMouseMove={() => setActive(i)}
-                  onClick={() => run(c)}
-                >
-                  <span>{c.label}</span>
-                  <small>{c.hint}</small>
-                </li>
+                <Fragment key={c.label}>
+                  {i === 0 || groupOf(results[i - 1]) !== groupOf(c) ? (
+                    <li className="palette-group" role="presentation">
+                      {groupOf(c)}
+                    </li>
+                  ) : null}
+                  <li
+                    id={`${listId}-${i}`}
+                    role="option"
+                    aria-selected={i === current}
+                    style={tint(c.hue, 't-')}
+                    onMouseMove={() => setActive(i)}
+                    onClick={() => run(c)}
+                  >
+                    <span>{c.label}</span>
+                    <small>{c.hint}</small>
+                  </li>
+                </Fragment>
               ))}
             </ul>
           ) : (

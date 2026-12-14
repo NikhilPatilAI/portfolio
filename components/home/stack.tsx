@@ -6,7 +6,7 @@ import { tint } from '@/lib/style';
 
 export function Stack() {
   return (
-    <section className="section gutter" id="stack" aria-labelledby="stackTitle" style={{ background: 'var(--color-b-sky)' }} data-cur="var(--color-sky-d)">
+    <section className="section gutter" id="stack" aria-labelledby="stackTitle" style={{ background: 'var(--color-paper)' }} data-cur="var(--color-iris-d)">
       <div className="inner">
         <div className="section-head">
           <span className="tag" style={tint('mango')}>
