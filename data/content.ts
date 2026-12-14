@@ -3,6 +3,8 @@
 // Copy marked // DRAFT was written by Claude from your sources. Rewrite it in your own voice.
 // Privacy: no phone, address, date of birth, salary or notice period anywhere in this file. No SmartCart details.
 
+import { yearsWorked } from '@/lib/dates';
+
 export type Hue = 'chili' | 'mango' | 'sun' | 'lime' | 'mint' | 'sea' | 'sky' | 'iris' | 'grape' | 'rose';
 
 export type ReceiptId =
@@ -21,6 +23,63 @@ export type GlossId = 'rag' | 'hit' | 'qlora';
 /** Inline rich text: plain strings, numbers that open a receipt, and terms with a plain-words gloss. */
 export type Segment = string | { receipt: ReceiptId; text: string } | { gloss: GlossId; text: string };
 
+export interface Role {
+  role: string;
+  org: string;
+  place?: string;
+  start: string;
+  end: string;
+  hue: Hue;
+  summary: string;
+  bullets: string[];
+  link?: string;
+}
+
+export const experience: Role[] = [
+  {
+    role: 'AI/ML Engineer',
+    org: 'Ind-Zone Tech Pvt. Ltd.',
+    place: 'Mumbai',
+    start: 'Jun 2025',
+    end: 'Present',
+    hue: 'sky',
+    // Approved default (Nikhil, 23 Oct), from the wording on your LinkedIn About. No product details.
+    summary: 'ML models trained and deployed for a retail automation product, with training pipelines in Azure Machine Learning and MLflow.',
+    bullets: [],
+  },
+  {
+    role: 'AI Engineer (Contract)',
+    org: 'GRPHTE AI',
+    start: 'Jul 2026',
+    end: 'Oct 2026',
+    hue: 'mango',
+    // DRAFT
+    summary: 'Built a production GenAI design platform on Azure: 8 image workflows, a durable job queue on PostgreSQL and 50 automated tests.',
+    // DRAFT, the same facts as the GRPHTE AI case study
+    bullets: [
+      'Built a production GenAI design platform on Azure: 8 image workflows across a 15-tool canvas on Azure OpenAI, behind a multi-provider model registry.',
+      'Designed a durable job queue on PostgreSQL with transactional credit reservation, idempotency keys, compare-and-swap claims across replicas, 3 retry attempts and refunds.',
+      'Deployed on Azure Container Apps with private Blob Storage over managed identity, telemetry in Log Analytics, and 50 automated tests.',
+    ],
+    link: '/work/grphte-ai',
+  },
+  {
+    role: 'AI Business Intelligence Analyst (Intern)',
+    org: 'DataTalks',
+    place: 'Mumbai',
+    start: 'Jan 2025',
+    end: 'Apr 2025',
+    hue: 'mint',
+    // DRAFT, from your resume bullets
+    summary: 'Classification, regression and clustering models in Azure ML Studio with experiment tracking, SQL on Azure PostgreSQL, and Power BI dashboards for KPI tracking.',
+    // DRAFT, from your resume bullets
+    bullets: [
+      'Built classification, regression and clustering models in Azure ML Studio with experiment tracking, preprocessing, feature engineering and train/test splits.',
+      'Queried Azure PostgreSQL with SQL and built Power BI dashboards for KPI tracking, cleaning data with Power Query.',
+    ],
+  },
+];
+
 export const site = {
   name: 'Nikhil Patil',
   role: 'AI/ML Engineer',
@@ -30,7 +89,8 @@ export const site = {
   location: 'Mumbai, IN',
   timeZone: 'Asia/Kolkata',
   email: 'nikhilsatyawanpatil@gmail.com',
-  experience: 'About 1.6 years of experience',
+  // Worked out from the role dates below on every build, so it never goes stale.
+  experience: `About ${yearsWorked(experience)} years of experience`,
   // TODO: ask Nikhil for the custom domain. Until then NEXT_PUBLIC_SITE_URL or the Vercel URL is used.
   url: process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000'),
   lastUpdated: '2026-10-23',
@@ -44,7 +104,7 @@ export const sections = {
   // DRAFT
   about: { tag: 'About', title: 'Evidence over adjectives.' },
   // DRAFT
-  experience: { tag: 'Experience', title: 'Where I have built things.', sub: 'About 1.6 years across an AI startup, a contract and an internship.' },
+  experience: { tag: 'Experience', title: 'Where I have built things.', sub: `About ${yearsWorked(experience)} years across an AI startup, a contract and an internship.` },
   stack: { tag: 'Stack', title: 'The tools I reach for.', sub: 'Grouped by what they do. Blues are LLMs and agents, greens are computer vision, and warm colors are MLOps.' },
   teaching: { tag: 'Teaching' },
   // DRAFT
@@ -317,7 +377,8 @@ export const projects: Project[] = [
   {
     slug: 'agentic-rag',
     title: 'Agentic RAG',
-    fullTitle: 'Agentic AI Research Assistant',
+    // Every long name starts with the short one, so a project is called the same thing in every view.
+    fullTitle: 'Agentic RAG: a four-agent research assistant',
     hue: 'grape',
     status: 'Open source',
     date: 'Jul 2026',
@@ -428,7 +489,7 @@ export const projects: Project[] = [
   {
     slug: 'gemma-shorts',
     title: 'Gemma Shorts',
-    fullTitle: 'Gemma 4 E2B fine-tuned for tech Shorts',
+    fullTitle: 'Gemma Shorts: Gemma 4 E2B fine-tuned for tech Shorts',
     hue: 'mint',
     status: 'Open source',
     date: 'Jul 2026',
@@ -646,63 +707,6 @@ export function cardReceipts(p: Project): ReceiptId[] {
   return [...new Set([...p.kicker, ...p.line].flatMap((s) => (typeof s === 'object' && 'receipt' in s ? [s.receipt] : [])))];
 }
 
-export interface Role {
-  role: string;
-  org: string;
-  place?: string;
-  start: string;
-  end: string;
-  hue: Hue;
-  summary: string;
-  bullets: string[];
-  link?: string;
-}
-
-export const experience: Role[] = [
-  {
-    role: 'AI/ML Engineer',
-    org: 'Ind-Zone Tech Pvt. Ltd.',
-    place: 'Mumbai',
-    start: 'Jun 2025',
-    end: 'Present',
-    hue: 'sky',
-    // Approved default (Nikhil, 23 Oct), from the wording on your LinkedIn About. No product details.
-    summary: 'ML models trained and deployed for a retail automation product, with training pipelines in Azure Machine Learning and MLflow.',
-    bullets: [],
-  },
-  {
-    role: 'AI Engineer (Contract)',
-    org: 'GRPHTE AI',
-    start: 'Jul 2026',
-    end: 'Oct 2026',
-    hue: 'mango',
-    // DRAFT
-    summary: 'Built a production GenAI design platform on Azure: 8 image workflows, a durable job queue on PostgreSQL and 50 automated tests.',
-    // DRAFT, the same facts as the GRPHTE AI case study
-    bullets: [
-      'Built a production GenAI design platform on Azure: 8 image workflows across a 15-tool canvas on Azure OpenAI, behind a multi-provider model registry.',
-      'Designed a durable job queue on PostgreSQL with transactional credit reservation, idempotency keys, compare-and-swap claims across replicas, 3 retry attempts and refunds.',
-      'Deployed on Azure Container Apps with private Blob Storage over managed identity, telemetry in Log Analytics, and 50 automated tests.',
-    ],
-    link: '/work/grphte-ai',
-  },
-  {
-    role: 'AI Business Intelligence Analyst (Intern)',
-    org: 'DataTalks',
-    place: 'Mumbai',
-    start: 'Jan 2025',
-    end: 'Apr 2025',
-    hue: 'mint',
-    // DRAFT, from your resume bullets
-    summary: 'Classification, regression and clustering models in Azure ML Studio with experiment tracking, SQL on Azure PostgreSQL, and Power BI dashboards for KPI tracking.',
-    // DRAFT, from your resume bullets
-    bullets: [
-      'Built classification, regression and clustering models in Azure ML Studio with experiment tracking, preprocessing, feature engineering and train/test splits.',
-      'Queried Azure PostgreSQL with SQL and built Power BI dashboards for KPI tracking, cleaning data with Power Query.',
-    ],
-  },
-];
-
 export const education = [
   { degree: 'Master of Computer Applications (MCA)', school: 'NMITD, University of Mumbai', start: '2023', end: '2025', grade: 'CGPA 8.07' },
   { degree: 'Bachelor of Computer Applications (BCA)', school: 'Tilak Maharashtra Vidyapeeth, Mumbai', start: '2020', end: '2023', grade: 'CGPA 8.44' },
@@ -809,6 +813,8 @@ export const podcast = {
     { label: 'YouTube', href: 'https://www.youtube.com/channel/UCpakmXio90uAd4RBZqimG8Q', hue: 'chili' as Hue },
     { label: 'Instagram', href: 'https://www.instagram.com/aibutsimple.studio/', hue: 'grape' as Hue },
   ],
+  // The episodes shown up front; the rest sit behind "All 28 episodes". Change the numbers to feature others.
+  featured: [1, 6, 11, 13, 19],
   // From your vault note Projects/AI but Simple Podcast.md. Titles are exactly as published.
   episodes: [
     { n: 1, title: 'How ChatGPT Actually Works? (Asli Sach)', href: 'https://open.spotify.com/episode/7xkS1PdSpberjx4SwN2u5o', date: '2025-11-23', length: '6:02' },
@@ -850,10 +856,13 @@ export const now = {
   reading: [] as string[],
 };
 
+/** The /now page, its sitemap entry and its palette command appear only once this is filled in. */
+export const hasNow = Boolean(now.updated) && [now.building, now.learning, now.reading].some((list) => list.length > 0);
+
 /** The /resume page and /resume.pdf both read from here, so they never drift apart. */
 export const resume = {
   // DRAFT
-  summary: `AI/ML engineer with about 1.6 years of experience building retrieval-augmented generation, LangGraph agents and QLoRA fine-tunes with published benchmarks, plus ML training pipelines and MLOps on Azure. Creator and host of ${podcast.name}, a ${podcast.episodes.length}-episode Hinglish podcast that explains AI to beginners.`,
+  summary: `AI/ML engineer with about ${yearsWorked(experience)} years of experience building retrieval-augmented generation, LangGraph agents and QLoRA fine-tunes with published benchmarks, plus ML training pipelines and MLOps on Azure. Creator and host of ${podcast.name}, a ${podcast.episodes.length}-episode Hinglish podcast that explains AI to beginners.`,
   // GRPHTE AI already appears under Experience.
   projects: projects.filter((p) => p.slug !== 'grphte-ai'),
   extraSkills: { title: 'Languages and tools', tools: ['Python', 'PyTorch', 'scikit-learn', 'SQL', 'TypeScript', 'Git', 'Linux'] },
@@ -873,10 +882,10 @@ export const linkHub = [
   // TODO: ask Nikhil for the latest Reel or Short to feature here.
 ];
 
+// What a recruiter looks for first. Stack and Teaching stay one Ctrl K away. The Resume pill sits after these.
 export const nav = [
   { label: 'Work', href: '/#work', hue: 'sky' as Hue },
-  { label: 'Stack', href: '/#stack', hue: 'mango' as Hue },
-  { label: 'Teaching', href: '/#teaching', hue: 'iris' as Hue },
+  { label: 'Experience', href: '/#experience', hue: 'mint' as Hue },
   { label: 'Contact', href: '/#contact', hue: 'grape' as Hue },
 ];
 

@@ -385,8 +385,29 @@ export function createLab({ root, canvas, hud, buttons, still = false }: { root:
         q.x += (tx - q.x) * 0.2;
         q.y += (ty - q.y) * 0.2;
         ctx.font = mono(phone ? 10 : 12);
-        centers.forEach(([cx, cy, cz], c) => {
+        const labels = centers.map(([cx, cy, cz], c) => {
           const [sx, sy, k] = project(cx, cy - 0.3, cz);
+          return { c, sx, sy, k, w: phone ? ctx.measureText(TOPICS[c].toUpperCase()).width : 0 };
+        });
+        // On a phone's narrow lab two topic names can land on each other as the cloud turns: nudge them apart
+        // vertically, half each, every frame. Desktop labels have room and are drawn exactly where they project.
+        if (phone) {
+          for (let pass = 0; pass < 4; pass++) {
+            for (let i = 0; i < labels.length; i++) {
+              for (let j = i + 1; j < labels.length; j++) {
+                const a = labels[i];
+                const b = labels[j];
+                if (Math.abs(a.sx - b.sx) > (a.w + b.w) / 2 + 6) continue;
+                const gap = 13 - Math.abs(a.sy - b.sy);
+                if (gap <= 0) continue;
+                const dir = a.sy < b.sy || (a.sy === b.sy && i < j) ? -1 : 1;
+                a.sy += (dir * gap) / 2;
+                b.sy -= (dir * gap) / 2;
+              }
+            }
+          }
+        }
+        labels.forEach(({ c, sx, sy, k }) => {
           ctx.globalAlpha = 0.45 + 0.4 * k;
           ctx.textAlign = 'center';
           halo(TOPICS[c].toUpperCase(), sx, sy);

@@ -7,7 +7,7 @@ import { isAskLink } from '@/lib/ask/links';
 import { track } from '@/lib/track';
 
 // The three starters from the brief.
-const SUGGESTED = ['What has he built with LLMs?', 'Is he open to roles?', 'Explain his best project in 30 seconds.'];
+const SUGGESTED = ['What has he built with LLMs?', 'What would he bring to an AI team?', 'Explain his best project in 30 seconds.'];
 
 // DRAFT. What the box says when it can't answer.
 const NOTES: Record<string, string> = {

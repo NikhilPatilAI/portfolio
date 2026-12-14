@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/site-header';
 import { PageFrame } from '@/components/page-frame';
-import { now } from '@/data/content';
+import { hasNow, now } from '@/data/content';
 import { shortDate } from '@/lib/dates';
 import { tint } from '@/lib/style';
 
@@ -18,6 +19,8 @@ const groups = [
 ] as const;
 
 export default function NowPage() {
+  // Until there is something to say, the page does not exist, rather than showing empty boxes.
+  if (!hasNow) notFound();
   return (
     <>
       <SiteHeader />

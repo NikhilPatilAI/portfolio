@@ -328,24 +328,56 @@
   .topnav a:hover {
     background: var(--c, var(--color-line));
   }
+  /* The section in view (or Work, inside a case study) keeps its hover color. */
+  .topnav a[aria-current] {
+    background: var(--c, var(--color-line));
+  }
+  /* Resume is the one sticker in the bar: what a recruiter came for, one click from anywhere. */
+  .topnav a.nav-resume {
+    margin-left: 6px;
+    padding: 8px 14px;
+    background: var(--c);
+    box-shadow:
+      0 0 0 2px var(--color-ink),
+      3px 3px 0 0 var(--color-ink);
+    transition:
+      translate 0.2s var(--ease-move),
+      box-shadow 0.2s var(--ease-move);
+  }
+  .topnav a.nav-resume:hover {
+    translate: -1px -1px;
+    box-shadow:
+      0 0 0 2px var(--color-ink),
+      4px 4px 0 0 var(--color-ink);
+  }
+  .topnav a.nav-resume:active {
+    translate: 2px 2px;
+    box-shadow:
+      0 0 0 2px var(--color-ink),
+      1px 1px 0 0 var(--color-ink);
+  }
+  /* A quiet segmented switch: a reading preference, so it sits below the nav in weight. */
   .view-toggle {
     display: inline-flex;
-    padding: 4px;
+    padding: 3px;
     border-radius: 999px;
-    background: var(--color-paper);
-    box-shadow: 0 0 0 1.5px var(--color-ink);
-    margin-left: 6px;
+    background: rgba(17, 19, 24, 0.06);
+    margin-left: 8px;
   }
   .view-toggle a {
-    padding: 7px 12px;
+    padding: 6px 11px;
     border-radius: 999px;
-    font: 700 0.84rem/1 var(--font-sans);
+    font: 700 0.8rem/1 var(--font-sans);
+    color: var(--color-ink-soft);
     text-decoration: none;
     white-space: nowrap;
   }
   .view-toggle a[aria-current='page'] {
-    background: var(--color-ink);
-    color: var(--color-paper);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow:
+      0 1px 3px rgba(17, 19, 24, 0.16),
+      0 0 0 1px rgba(17, 19, 24, 0.08);
   }
 
   /* Hero */
@@ -1448,6 +1480,77 @@
     font-size: 1.2rem;
     -webkit-line-clamp: 3;
   }
+  /* Up front: the show plus a few picks in one even row. The rest open below. */
+  .eps-picks {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .eps-picks .ep-show {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .eps-picks .ep-show .ep-title {
+    font-size: 0.92rem;
+    -webkit-line-clamp: 2;
+  }
+  @media (max-width: 1023px) and (min-width: 700px) {
+    .eps-picks {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .eps-more {
+    margin-top: 32px;
+  }
+  .eps-more summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    font: 700 0.95rem/1 var(--font-sans);
+    background: var(--color-paper);
+    box-shadow:
+      0 0 0 2px var(--color-ink),
+      3px 3px 0 0 var(--color-ink);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    transition:
+      translate 0.2s var(--ease-move),
+      box-shadow 0.2s var(--ease-move);
+  }
+  .eps-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .eps-more summary:hover {
+    translate: -1px -1px;
+    box-shadow:
+      0 0 0 2px var(--color-ink),
+      4px 4px 0 0 var(--color-ink);
+  }
+  .eps-more summary svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: rotate 0.25s var(--ease-move);
+  }
+  .eps-more[open] summary svg {
+    rotate: 180deg;
+  }
+  .eps-all {
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    gap: 22px 14px;
+  }
+  .eps-all .ep-title {
+    font-size: 0.86rem;
+  }
   @media (max-width: 699px) {
     .eps {
       grid-template-columns: none;
@@ -2155,9 +2258,25 @@
       translate: -50% 0;
       z-index: 45;
       margin: 0;
+      padding: 4px;
+      background: var(--color-paper);
       box-shadow:
         0 0 0 1.5px var(--color-ink),
         0 10px 30px -12px rgba(17, 19, 24, 0.4);
+    }
+    /* Floating over the page, the switch keeps its strong ink state so it reads against any section. */
+    .view-toggle a {
+      padding: 7px 12px;
+      font-size: 0.84rem;
+    }
+    .view-toggle a[aria-current='page'] {
+      background: var(--color-ink);
+      color: var(--color-paper);
+      box-shadow: none;
+    }
+    .topnav a.nav-resume {
+      margin-left: 2px;
+      padding: 7px 10px;
     }
     /* Room under the last footer row for the floating Story or Quick view switch and the Ask Nikhil button */
     .footer {
@@ -2202,6 +2321,12 @@
     .topnav a {
       padding: 8px 5px;
       font-size: 0.8rem;
+    }
+  }
+  /* The narrowest phones keep Work, Experience and Resume; Contact is the end of every page anyway. */
+  @media (max-width: 359px) {
+    .topnav a[href='/#contact'] {
+      display: none;
     }
   }
   /* The loud pass. Every section is a block of strong color with rounded shoulders that overlaps the one before, like

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { nav, site } from '@/data/content';
 import { tint } from '@/lib/style';
+import { NavSpy } from './nav-spy';
 import { PaletteButton } from './shortcuts';
 import { ViewToggle } from './view-toggle';
 
@@ -17,8 +18,12 @@ export function SiteHeader({ view }: { view?: 'story' | 'quick' }) {
             {item.label}
           </Link>
         ))}
+        <Link className="nav-resume" href="/resume" style={tint('mango')} data-track="resume_download" data-track-format="page">
+          Resume
+        </Link>
         {view ? <ViewToggle current={view} /> : null}
         <PaletteButton label="Jump to" />
+        <NavSpy />
       </nav>
     </header>
   );

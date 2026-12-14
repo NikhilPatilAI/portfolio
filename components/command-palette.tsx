@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { podcast, projects, site, socials, type Hue } from '@/data/content';
+import { hasNow, podcast, projects, site, socials, type Hue } from '@/data/content';
 import { AskPanel } from './ask-panel';
 import { isMotionReduced, toggleMotion } from '@/lib/motion-pref';
 import { tint } from '@/lib/style';
@@ -53,7 +53,7 @@ function listCommands(copied: boolean, reduced: boolean): Command[] {
     { label: copied ? 'Copied the email address' : 'Copy the email address', hint: site.email, hue: 'mint', keywords: 'mail contact', action: { kind: 'copy' } },
     { label: reduced ? 'Turn motion back on' : 'Reduce motion', hint: 'Setting', hue: 'sea', keywords: 'animation accessibility', action: { kind: 'motion' } },
     { label: 'How I built this', hint: 'Page', hue: 'mint', action: { kind: 'go', href: '/how-i-built-this' } },
-    { label: 'What I am doing now', hint: 'Page', hue: 'sun', keywords: 'now', action: { kind: 'go', href: '/now' } },
+    ...(hasNow ? [{ label: 'What I am doing now', hint: 'Page', hue: 'sun', keywords: 'now', action: { kind: 'go', href: '/now' } } satisfies Command] : []),
     { label: 'All links', hint: 'Page', hue: 'rose', action: { kind: 'go', href: '/links' } },
     { label: 'LinkedIn', hint: 'External', hue: 'sky', action: { kind: 'open', href: socials.linkedin.href } },
     { label: 'GitHub', hint: 'External', hue: 'lime', action: { kind: 'open', href: socials.github.href } },
