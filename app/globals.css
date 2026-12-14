@@ -3481,19 +3481,34 @@
       box-shadow: 0 0 0 2px var(--color-paper);
     }
   }
-  /* Build crew (lib/crew.ts): on a first visit the Story page paints as a wireframe, each part a dashed outline,
-     until an agent builds it and marks it data-built. The name, tagline and hero buttons are never
-     held back: they are the first thing a visitor needs, and waiting for the crew's code cost slow phones 3 seconds. The selector list matches JOBS in lib/crew.ts. */
+  /* Build crew (lib/crew.ts): on a first visit the Story page paints as a blueprint drawing of itself. Each part is
+     drawn in blueprint ink with a dashed outline, its words already readable, until an agent builds it and marks it
+     data-built. The name, tagline and hero buttons are never held back: they are the first thing a visitor needs, and
+     waiting for the crew's code cost slow phones 3 seconds. The selector list matches JOBS in lib/crew.ts. */
   html.crew [data-crew] :is(.lab, .meta .chip, .tag, .section-title, .section-sub, .section-hud, .card, .kit, .portrait, .monogram, .about-lines li, .timeline > li, .cred, .teach-links, .eps, .beyond > li):not([data-built]) {
-    color: transparent !important;
+    color: #0171a3 !important;
     background: transparent !important;
     box-shadow: none !important;
+    border-color: rgba(1, 113, 163, 0.45) !important;
     outline: 1.5px dashed rgba(1, 113, 163, 0.55);
     outline-offset: 2px;
     border-radius: 6px;
-    pointer-events: none;
   }
-  html.crew [data-crew] :is(.lab, .meta .chip, .tag, .section-title, .section-sub, .section-hud, .card, .kit, .portrait, .monogram, .about-lines li, .timeline > li, .cred, .teach-links, .eps, .beyond > li):not([data-built]) *,
+  html.crew [data-crew] :is(.lab, .meta .chip, .tag, .section-title, .section-sub, .section-hud, .card, .kit, .portrait, .monogram, .about-lines li, .timeline > li, .cred, .teach-links, .eps, .beyond > li):not([data-built]) * {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    border-color: rgba(1, 113, 163, 0.35) !important;
+  }
+  /* Pictures and drawings sit faint and colorless on the sheet, like a tracing. */
+  html.crew [data-crew] :is(.lab, .meta .chip, .tag, .section-title, .section-sub, .section-hud, .card, .kit, .portrait, .monogram, .about-lines li, .timeline > li, .cred, .teach-links, .eps, .beyond > li):not([data-built]) :is(img, canvas, svg, video) {
+    opacity: 0.22;
+    filter: grayscale(1);
+  }
+  html.crew [data-crew] :is(.lab, .meta .chip, .tag, .section-title, .section-sub, .section-hud, .card, .kit, .portrait, .monogram, .about-lines li, .timeline > li, .cred, .teach-links, .eps, .beyond > li):not([data-built]) *::before,
+  html.crew [data-crew] :is(.lab, .meta .chip, .tag, .section-title, .section-sub, .section-hud, .card, .kit, .portrait, .monogram, .about-lines li, .timeline > li, .cred, .teach-links, .eps, .beyond > li):not([data-built]) *::after,
   html.crew [data-crew] :is(.lab, .meta .chip, .tag, .section-title, .section-sub, .section-hud, .card, .kit, .portrait, .monogram, .about-lines li, .timeline > li, .cred, .teach-links, .eps, .beyond > li):not([data-built])::before,
   html.crew [data-crew] :is(.lab, .meta .chip, .tag, .section-title, .section-sub, .section-hud, .card, .kit, .portrait, .monogram, .about-lines li, .timeline > li, .cred, .teach-links, .eps, .beyond > li):not([data-built])::after {
     visibility: hidden !important;
@@ -3530,7 +3545,8 @@
     content: attr(data-dim);
     visibility: visible !important;
     position: absolute;
-    inset: 6px auto auto 8px;
+    /* Above the part's top right corner, the way a drawing labels a box, so it never sits on the words. */
+    inset: auto 0 calc(100% + 5px) auto;
     width: auto;
     height: auto;
     translate: none;
@@ -3597,9 +3613,10 @@
       0 0 0 1.5px var(--color-ink),
       0 14px 30px -14px rgba(17, 19, 24, 0.5);
     font: 600 0.72rem/1.4 var(--font-mono);
-    transition: opacity 0.5s var(--ease-move) 1s;
+    transition: opacity 0.4s var(--ease-move);
   }
-  #crew-log.is-done {
+  #crew-log.is-done,
+  #crew-log.is-idle {
     opacity: 0;
   }
   .crew-log-title {

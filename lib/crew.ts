@@ -94,7 +94,24 @@ export function startCrew(main: HTMLElement) {
   const lines = log.querySelector('ol') as HTMLOListElement;
   document.body.append(layer, log);
 
+  // The log is there while the crew is busy, never parked over the page: it fades after a few quiet seconds and
+  // retires for good once the intro and one section are built.
+  let idle = 0;
+  let retired = false;
+  const retire = () => {
+    if (retired) return;
+    retired = true;
+    clearTimeout(idle);
+    log.classList.add('is-done');
+    setTimeout(() => log.remove(), 1800);
+  };
+
   const say = (agent: Agent, what: string) => {
+    if (!retired) {
+      log.classList.remove('is-idle');
+      clearTimeout(idle);
+      idle = window.setTimeout(() => log.classList.add('is-idle'), 2500);
+    }
     const li = document.createElement('li');
     li.style.setProperty('--a', agent.color);
     li.innerHTML = '<i></i><b></b> ';
@@ -187,7 +204,8 @@ export function startCrew(main: HTMLElement) {
   const build = async (section: HTMLElement) => {
     const found = partsOf(section);
     const gone = section.getBoundingClientRect().bottom < 0;
-    if (stopped || gone || !found.length) return finish(section);
+    // Gone past, or a visitor racing down the page: the section is simply shown, already readable under the sheet.
+    if (stopped || gone || !found.length || waiting > 2) return finish(section);
     // A visitor scrolling fast has sections queueing up behind this one; the crew hurries to keep pace.
     const speed = waiting > 1 ? 0.45 : 1;
     await Promise.all(
@@ -211,6 +229,11 @@ export function startCrew(main: HTMLElement) {
     say(reviewer, `checked ${section.id === 'top' ? 'the intro' : section.id}: ${found.length} parts in place`);
     flood(section, reviewer.x - (r.left + window.scrollX), reviewer.y - (r.top + window.scrollY), speed);
     await wait(70 * speed);
+    // Done here: the crew steps off the page instead of parking on the text, and comes back for the next section.
+    agents.forEach((a) => {
+      a.on = false;
+      a.el.classList.remove('is-on');
+    });
   };
 
   const sections = [...main.querySelectorAll<HTMLElement>('.hero, .section')].filter(shown);
@@ -240,6 +263,7 @@ export function startCrew(main: HTMLElement) {
     chain = chain.then(async () => {
       await build(section);
       waiting--;
+      if (sections.length - left + 1 >= 2) retire();
       if (--left === 0 && !stopped) done();
     });
   };
@@ -248,13 +272,8 @@ export function startCrew(main: HTMLElement) {
   const done = () => {
     root.classList.remove('crew');
     agents.forEach((a) => a.el.classList.remove('is-on'));
-    log.classList.add('is-done');
-    // DRAFT
-    say(agents[REVIEWER], 'page complete');
-    setTimeout(() => {
-      layer.remove();
-      log.remove();
-    }, 1800);
+    retire();
+    setTimeout(() => layer.remove(), 1800);
   };
 
   const io = new IntersectionObserver(
@@ -277,6 +296,7 @@ export function startCrew(main: HTMLElement) {
     sections.forEach(finish);
     main.querySelectorAll('.crew-sheet').forEach((sheet) => sheet.remove());
     root.classList.remove('crew');
+    clearTimeout(idle);
     layer.remove();
     log.remove();
   };
