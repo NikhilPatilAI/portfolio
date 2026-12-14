@@ -102,6 +102,10 @@
   html {
     -webkit-text-size-adjust: 100%;
   }
+  /* A link to a heading, like /how-i-built-this#lab, lands with the heading clear of the sticky header. */
+  .cs-h2[id] {
+    scroll-margin-top: 96px;
+  }
   body {
     margin: 0;
     background: var(--color-paper);
@@ -432,7 +436,8 @@
   /* The AI lab: a canvas with a caption, a live readout and the six stage buttons */
   .lab {
     position: relative;
-    height: 440px;
+    /* Drawing room plus the stage bar and its one-line caption. */
+    height: 488px;
     min-width: 0;
     container: lab / inline-size;
     touch-action: pan-y;
@@ -495,12 +500,35 @@
     margin-left: auto;
     text-align: right;
   }
-  .lab-stages {
+  /* The stage buttons, with a plain sentence under them saying what the drawing shows. */
+  .lab-foot {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 1;
+  }
+  .lab-say {
+    max-width: 62ch;
+    min-height: 2.9em;
+    margin: 10px auto 0;
+    font: 500 0.88rem/1.45 var(--font-sans);
+    color: var(--color-ink-soft);
+    text-align: center;
+    text-wrap: pretty;
+  }
+  .lab-say a {
+    font-weight: 700;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+  .lab-say a:hover {
+    text-decoration-color: var(--color-mint);
+  }
+  .lab-stages {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -553,14 +581,18 @@
      clear of the floating Story or Quick view switch when the lab's foot meets the bottom of the screen. */
   @media (max-width: 559px) {
     .lab {
-      height: 600px;
+      height: 680px;
     }
     .lab-hud {
       margin-left: 0;
       text-align: left;
     }
-    .lab-stages {
+    .lab-foot {
       bottom: 72px;
+    }
+    .lab-say {
+      min-height: 4.4em;
+      font-size: 0.84rem;
     }
   }
   /* Without JavaScript there is no lab to run, so the copy takes the whole width. */
@@ -653,6 +685,18 @@
   .ribbon-track span {
     font: 800 clamp(1.4rem, 1rem + 1.8vw, 2.6rem) / 1 var(--font-sans);
     letter-spacing: -0.02em;
+  }
+  .ribbon-fig {
+    all: unset;
+    cursor: pointer;
+    border-radius: 10px;
+    text-decoration: underline transparent;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+    transition: text-decoration-color 0.15s var(--ease-move);
+  }
+  .ribbon-fig:hover {
+    text-decoration-color: currentColor;
   }
   .ribbon-track small {
     margin-left: 0.55em;
@@ -1933,6 +1977,74 @@
   .decisions p {
     margin: 0;
     line-height: 1.6;
+  }
+  /* One real exchange: a recorded run, question then answer, in the project's color; a refusal stays gray. */
+  .exchange {
+    display: grid;
+    gap: 14px;
+    padding: clamp(16px, 2.4vw, 26px);
+    border: 2px solid var(--color-ink);
+    border-radius: 24px;
+    background: var(--color-paper);
+    box-shadow: 4px 4px 0 var(--color-ink);
+  }
+  .ex-turn {
+    display: grid;
+    gap: 8px;
+  }
+  .ex-turn + .ex-turn {
+    padding-top: 14px;
+    border-top: 2px dashed var(--color-line);
+  }
+  .ex-who {
+    display: block;
+    margin-bottom: 6px;
+    font: 700 0.7rem/1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+  .ex-q {
+    margin: 0;
+    font: 700 clamp(1.05rem, 0.95rem + 0.5vw, 1.3rem) / 1.3 var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .ex-a {
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: var(--c);
+    font: 500 0.92rem/1.55 var(--font-mono);
+  }
+  .ex-a p {
+    margin: 0 0 0.6em;
+    max-width: 72ch;
+  }
+  .ex-a .ex-who {
+    color: var(--color-ink);
+  }
+  .ex-declined {
+    background: var(--color-line);
+  }
+  .ex-src {
+    margin: 4px 0 0;
+    padding-left: 2.2em;
+    list-style: decimal;
+    font-size: 0.84rem;
+  }
+  .ex-check {
+    margin-top: 10px !important;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+  .ex-note {
+    max-width: 70ch;
+    margin: 14px 0 0;
+    font-size: 0.92rem;
+    color: var(--color-ink-soft);
+  }
+  .ex-note a {
+    font-weight: 700;
+    color: var(--color-ink);
   }
   .results {
     list-style: none;

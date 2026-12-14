@@ -384,7 +384,7 @@ export function createLab({ root, canvas, hud, buttons, still = false }: { root:
         const ty = pointer.inside ? pointer.y : H * (0.45 + 0.24 * Math.sin(T * 0.53 + 1));
         q.x += (tx - q.x) * 0.2;
         q.y += (ty - q.y) * 0.2;
-        ctx.font = mono(phone ? 10 : 12);
+        ctx.font = mono(phone ? 11 : 13);
         const labels = centers.map(([cx, cy, cz], c) => {
           const [sx, sy, k] = project(cx, cy - 0.3, cz);
           return { c, sx, sy, k, w: phone ? ctx.measureText(TOPICS[c].toUpperCase()).width : 0 };
@@ -481,6 +481,11 @@ export function createLab({ root, canvas, hud, buttons, still = false }: { root:
         ctx.beginPath();
         ctx.arc(q.x, q.y, 9, 0, TAU);
         ctx.stroke();
+        // Name the ring, so the lines read as a search and not as decoration.
+        ctx.font = mono(phone ? 10 : 11);
+        halo('QUERY', q.x + 20, q.y - 12);
+        ctx.fillStyle = INK;
+        ctx.fillText('QUERY', q.x + 20, q.y - 12);
         ctx.beginPath();
         ctx.moveTo(q.x - 16, q.y);
         ctx.lineTo(q.x - 5, q.y);
@@ -1300,10 +1305,13 @@ export function createLab({ root, canvas, hud, buttons, still = false }: { root:
     cam.pitch += (tp - cam.pitch) * Math.min(1, dt * 3);
   }
 
+  const say = root.querySelector<HTMLElement>('.lab-say-t');
+
   function go(i: number) {
     si = i;
     clock = 0;
     stages[si].enter();
+    if (say) say.textContent = buttons[si]?.dataset.say ?? '';
     buttons.forEach((b, j) => {
       b.classList.toggle('on', j === si);
       b.setAttribute('aria-pressed', String(j === si));

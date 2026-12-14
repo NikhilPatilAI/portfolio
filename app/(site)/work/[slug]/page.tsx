@@ -120,6 +120,44 @@ export default async function CaseStudyPage({ params }: PageProps<'/work/[slug]'
               <Flow flow={cs.flow} hue={project.hue} />
             </section>
 
+            {cs.exchange ? (
+              <section className="cs-section" aria-labelledby={`${project.slug}-exchange`}>
+                <h2 className="cs-h2" id={`${project.slug}-exchange`}>
+                  One real exchange
+                </h2>
+                <div className="exchange" style={tint(project.hue)}>
+                  {cs.exchange.turns.map((t) => (
+                    <div key={t.q} className="ex-turn">
+                      <p className="ex-q">
+                        <span className="ex-who">Asked</span>
+                        {t.q}
+                      </p>
+                      <div className={t.declined ? 'ex-a ex-declined' : 'ex-a'}>
+                        <span className="ex-who">{t.declined ? 'Declined' : 'Answered'}</span>
+                        {t.a.map((line) => (
+                          <p key={line}>{line}</p>
+                        ))}
+                        {t.sources ? (
+                          <ol className="ex-src">
+                            {t.sources.map((src) => (
+                              <li key={src}>{src}</li>
+                            ))}
+                          </ol>
+                        ) : null}
+                        {t.check ? <p className="ex-check">Checked · {t.check}</p> : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="ex-note">
+                  {cs.exchange.note}{' '}
+                  <a href={cs.exchange.source.href} target="_blank" rel="noopener">
+                    {cs.exchange.source.label} ↗
+                  </a>
+                </p>
+              </section>
+            ) : null}
+
             <section className="cs-section" aria-labelledby={`${project.slug}-decisions`}>
               <h2 className="cs-h2" id={`${project.slug}-decisions`}>
                 Decisions and tradeoffs

@@ -28,6 +28,7 @@ const parts = [
     ],
   },
   {
+    id: 'lab',
     title: 'A live model in the hero, with no library',
     hue: 'mint',
     body: [
@@ -78,8 +79,8 @@ export default function HowIBuiltThis() {
           </div>
           <div className="article">
             {parts.map((part, i) => (
-              <section key={part.title} aria-labelledby={`part-${i}`}>
-                <h2 className="cs-h2" id={`part-${i}`}>
+              <section key={part.title} aria-labelledby={"id" in part ? part.id : `part-${i}`}>
+                <h2 className="cs-h2" id={"id" in part ? part.id : `part-${i}`}>
                   {part.title}
                 </h2>
                 <div className="prose">

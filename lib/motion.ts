@@ -455,9 +455,16 @@ function ribbons(cleanups: Array<() => void>) {
     visible = entries.some((x) => x.isIntersecting);
   });
   io.observe(host);
+  // The band holds still under the pointer, so a number can be clicked to open its receipt.
+  let held = false;
+  const hold = (e: PointerEvent) => {
+    held = e.type === 'pointerover' && !!(e.target as Element).closest?.('.ribbon-fig');
+  };
+  host.addEventListener('pointerover', hold);
+  host.addEventListener('pointerleave', hold);
   let shift = 0;
   const tick = (_time: number, deltaTime: number) => {
-    if (!visible) return;
+    if (!visible || held) return;
     const v = lenis ? Math.abs(lenis.velocity) : 0;
     shift += (0.9 + Math.min(v * 0.5, 24)) * (deltaTime / 16.667);
     tracks.forEach((t, i) => {
@@ -470,6 +477,8 @@ function ribbons(cleanups: Array<() => void>) {
   cleanups.push(() => {
     gsap.ticker.remove(tick);
     io.disconnect();
+    host.removeEventListener('pointerover', hold);
+    host.removeEventListener('pointerleave', hold);
     window.removeEventListener('resize', measure);
     tracks.forEach((t) => (t.style.transform = ''));
   });

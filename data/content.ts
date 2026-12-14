@@ -227,6 +227,12 @@ export interface CaseStudy {
   constraints: string[];
   role: string;
   flow: { lanes: { name: string; steps: FlowStep[] }[]; note?: string };
+  /** A real recorded run, copied from the repo, never written for the site. */
+  exchange?: {
+    turns: { q: string; a: string[]; sources?: string[]; check?: string; declined?: boolean }[];
+    note: string;
+    source: { label: string; href: string };
+  };
   decisions: { title: string; body: string }[];
   results: { value: string; label: string; detail?: string }[];
   resultsSource: { label: string; href?: string };
@@ -348,6 +354,26 @@ export const projects: Project[] = [
           body: 'Questions outside the covered legal areas, like passports or foreign law, are refused before any search or model call. That held for 15 of 15 on both random test sets.',
         },
       ],
+      exchange: {
+        turns: [
+          {
+            q: 'How many designated partners must a limited liability partnership have?',
+            a: [
+              'Designated partners.— (1) Every limited liability partnership shall have at least two designated partners who are individuals and at least one of them shall be a resident in India:',
+              'Provided that in case of a limited liability partnership in which all the partners are bodies corporate …',
+            ],
+            sources: ['The Limited Liability Partnership Act, 2008, page 25', 'The Limited Liability Partnership Act, 2008, page 7'],
+            check: '3 of 3 statements were matched to retrieved sources.',
+          },
+          {
+            q: 'How do I get a passport?',
+            a: ['The available official evidence is insufficient to answer this question.'],
+            declined: true,
+          },
+        ],
+        note: 'Recorded from the command line, trimmed where the repo trims it. This run uses the free composer, which quotes the law instead of writing; with Azure OpenAI the same evidence becomes a short written answer, checked the same way.',
+        source: { label: "From the repo's README", href: 'https://github.com/NikhilPatilAI/legal-bot#what-it-looks-like' },
+      },
       results: [
         { value: '89%', label: 'precision on a blind random set', detail: '41 of 46 answers fully correct, 95% CI 77 to 95%' },
         { value: '0.8%', label: 'falsified claims accepted on unseen laws', detail: '6 of 706, 95% CI 0.4 to 1.8%' },
