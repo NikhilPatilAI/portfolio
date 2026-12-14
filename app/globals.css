@@ -741,13 +741,65 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
   }
   /* With an odd number of projects, the newest one leads across the full width instead of leaving a card alone on
-     the last row. */
-  @media (min-width: 1000px) {
-    .cards > .card:first-child:nth-last-child(odd) {
-      grid-column: 1 / -1;
+     the last row. Once it is wide, it splits in two: the copy on the left, and its drawing on the right in a framed
+     panel of its own, as large as the copy is tall, so the width is spent on the picture instead of empty color. */
+  .cards > .card-feature {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 900px) {
+    .card.card-feature {
+      grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
+      grid-template-rows: auto auto auto auto 1fr;
+      column-gap: clamp(28px, 4vw, 56px);
+      min-height: 0;
     }
-    .cards > .card:first-child:nth-last-child(odd) .card-line {
-      max-width: 62ch;
+    .card.card-feature > :is(.card-top, .card-title, .card-kicker, .card-line) {
+      grid-column: 1;
+    }
+    .card.card-feature > .card-stack {
+      grid-column: 1;
+      grid-row: 5;
+      align-self: end;
+      padding-top: 10px;
+    }
+    .card-feature .card-kicker {
+      max-width: 40ch;
+      font-size: 1.2rem;
+    }
+    .card-feature .card-line {
+      max-width: 54ch;
+      font-size: 1.06rem;
+    }
+    .card-feature > .card-stage {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 340px;
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.6), transparent 65%),
+        rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 0 0 2px var(--color-ink);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    /* The drawing stays square (its moving parts are placed in percent of it) and as large as the stage allows. */
+    .card-stage > .card-art {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      width: min(100%, 360px);
+      max-width: none;
+      margin: 0;
+      opacity: 1;
+    }
+  }
+  /* Narrower, the stage steps aside and the drawing takes its usual corner. */
+  @media (max-width: 899px) {
+    .card-stage {
+      display: contents;
     }
   }
   .card,
