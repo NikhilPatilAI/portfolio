@@ -942,7 +942,7 @@ export const topSkills = ['Python', 'PyTorch', 'RAG', 'LangGraph', 'LangChain', 
 export const about = [
   'I\'m an AI/ML engineer in Mumbai. I build systems that show their evidence: answers that cite their sources, evaluations anyone can rerun, and numbers with a file behind them.',
   site.oneLiner,
-  'At Ind-Zone I train and deploy ML models for a retail automation product. Outside it, I publish open-source LLM projects and take on production work by contract.',
+  'At Ind-Zone I train and deploy deep learning models for an AI smart shopping trolley, piloted in a live retail store. Outside it, I publish open-source LLM projects and take on production work by contract.',
 ];
 
 // His LinkedIn profile photo (800 px). face is the detection box drawn over it, in percent of the image.
