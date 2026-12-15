@@ -12,8 +12,8 @@ export type ReceiptId =
   | 'hook-redteam'
   | 'legal-precision'
   | 'legal-verifier'
-  | 'rag-hit'
-  | 'rag-faith'
+  | 'rag-correct'
+  | 'rag-retrieval'
   | 'gemma-data'
   | 'gemma-acc'
   | 'grphte-wf'
@@ -158,35 +158,35 @@ export const receipts: Record<ReceiptId, Receipt> = {
   },
   'legal-precision': {
     n: 3,
-    fig: '89% precision',
-    what: '41 of 46 answers were fully correct on a blind random test set, frozen before the run.',
-    how: 'It answers only above a 0.70 confidence threshold tuned on a separate dev set. That covers 49% of in-scope questions; the rest get official sources instead of a guess.',
-    source: 'legal-bot · README › Results · docs/results/',
+    fig: '88% precision',
+    what: '57 of 65 answers were fully correct on a blind random test set of 98 answerable questions, frozen by hash before the run (95% CI 78 to 94%).',
+    how: 'The September system got 40 of the 98 fully correct; this version gets 57 (exact McNemar p = 0.001). The gain is coverage, 66% against 48%: the precision intervals overlap.',
+    source: 'legal-bot · docs/results/heldout-5-branch-azure.json and heldout-5-main-azure.json',
     href: 'https://github.com/NikhilPatilAI/legal-bot#results',
   },
   'legal-verifier': {
     n: 4,
-    fig: '0.8% of false claims got through',
-    what: '6 of 706 falsified claims got through, on laws the verifier was never tuned on (95% CI 0.4 to 1.8%).',
-    how: 'The same check rejected 1.7% of true claims (6 of 362).',
-    source: 'legal-bot · README › Results',
+    fig: '0.6% of false claims got through',
+    what: '4 of 706 falsified claims got through, on laws the verifier was never tuned on (95% CI 0.2 to 1.4%).',
+    how: 'With one legal term swapped, 10 of 121 got through, down from 115. The same check rejected 1.9% of true claims (7 of 362).',
+    source: 'legal-bot · docs/results/claim-verifier-benchmark.json and claim-verifier-swaps-after.json',
     href: 'https://github.com/NikhilPatilAI/legal-bot#results',
   },
-  'rag-hit': {
+  'rag-correct': {
     n: 5,
-    fig: '95.5% Hit Rate@10',
-    what: 'In 191 of 200 title-to-article queries, the right Wikipedia article was in the top 10 results.',
-    how: 'FAISS IndexFlatIP over 50,511 chunks. Chroma HNSW scored 76.5% on the same labels.',
-    source: 'agentic-ai-research-assistant · docs/50K_RETRIEVAL_BENCHMARK.md',
-    href: 'https://github.com/NikhilPatilAI/agentic-ai-research-assistant/blob/HEAD/docs/50K_RETRIEVAL_BENCHMARK.md',
+    fig: '0.44 to 0.69',
+    what: 'RAGAS answer correctness on 44 frozen cases: 0.44 for the earlier fixed pipeline, 0.69 for the agentic graph (bootstrap 95% CI 0.59 to 0.78).',
+    how: 'gpt-6-sol generated the answers and DeepSeek-V4.1-Flash, from another model family, judged them. Answerable questions wrongly refused fell from 13 to 3 of 32, and all 12 unanswerable ones were refused.',
+    source: 'agentic-ai-research-assistant · evaluation/results/ragas_v2/ablation_summary_20261202T114838Z.json',
+    href: 'https://github.com/NikhilPatilAI/agentic-ai-research-assistant/blob/HEAD/evaluation/results/ragas_v2/ablation_summary_20261202T114838Z.json',
   },
-  'rag-faith': {
+  'rag-retrieval': {
     n: 6,
-    fig: '0.93 faithfulness',
-    what: 'RAGAS 0.1.21 on 20 source-grounded cases; all 20 completed.',
-    how: 'The same free model generated and judged the answers, so the judge is not independent.',
-    source: 'agentic-ai-research-assistant · evaluation/results/opencode_zen/e2e_rag_local_20260824T080419Z_report.md',
-    href: 'https://github.com/NikhilPatilAI/agentic-ai-research-assistant/blob/HEAD/evaluation/results/opencode_zen/e2e_rag_local_20260824T080419Z_report.md',
+    fig: '84% of the time',
+    what: 'On 200 frozen questions over 50,511 Wikipedia chunks, hybrid BM25 + dense search with MiniLM reranking ranked the source chunk first 84% of the time, against 58% for dense search alone.',
+    how: 'BM25 alone reached 82.5%; the questions share words with their passages, which favours BM25. End to end the hybrid showed no measurable gain, so the default stays dense.',
+    source: 'agentic-ai-research-assistant · benchmarks/results/retrieval_methods_questions_20261202T073341Z.json',
+    href: 'https://github.com/NikhilPatilAI/agentic-ai-research-assistant/blob/HEAD/benchmarks/results/retrieval_methods_questions_20261202T073341Z.json',
   },
   'gemma-data': {
     n: 7,
@@ -418,14 +418,14 @@ export const projects: Project[] = [
     // DRAFT
     line: [
       'Built on 5,082 official legal PDFs, it answers only from those sources and cites the exact page. A checker blocks made-up facts. On a blind test it reached ',
-      { receipt: 'legal-precision', text: '89% precision' },
+      { receipt: 'legal-precision', text: '88% precision' },
       ', and only ',
-      { receipt: 'legal-verifier', text: '0.8% of false claims got through' },
+      { receipt: 'legal-verifier', text: '0.6% of false claims got through' },
       '.',
     ],
-    cardStack: ['TypeScript', 'Azure OpenAI', 'SQLite FTS5', 'Docker'],
+    cardStack: ['Python', 'FastAPI', 'Azure OpenAI', 'SQLite FTS5'],
     // DRAFT
-    outcome: 'Answers Indian law questions only from official PDFs and checks every claim: 89% precision on a blind test, and only 0.8% of false claims got through.',
+    outcome: 'Answers Indian law questions only from official PDFs and checks every claim: on a blind test, 57 of 98 fully correct (up from 40) at 88% precision, and only 0.6% of false claims got through.',
     // DRAFT
     resumeBullets: [
       'Built a citation-grounded RAG system over 5,082 official Indian law PDFs (92,658 chunks) whose deterministic claim-level verifier (numbers, negation, "shall/may", citations, quotes) withholds contradicted answers; answers cite the exact document and page.',
@@ -440,12 +440,13 @@ export const projects: Project[] = [
       tldr: {
         problem: 'General chatbots answer legal questions fluently, but they invent section numbers, turn "shall" into "may" and quote law that was amended years ago.',
         built: 'A retrieval system over official Indian legal PDFs that cites the exact document and page, checks each claim against the cited text, and withholds any answer that fails.',
-        result: '89% precision on a blind random test, 0.8% of falsified claims accepted on laws the checker never saw, and 15 of 15 out-of-scope questions refused.',
+        result: 'On a blind random test, fully correct answers rose from 40 to 57 of 98 at 88% precision. Only 0.6% of falsified claims got through on laws the checker never saw, and 15 of 15 out-of-scope questions were declined.',
       },
       // DRAFT
       context: [
         'The rule I built around is simple: no evidence, no answer.',
         'I developed it against a private corpus of 5,082 official PDFs from sources such as India Code, CBIC, IP India, MCA, SEBI, IBBI and RBI. The public repo bundles four Acts, so anyone can build the index and ask questions in a few minutes.',
+        'I built it first in TypeScript and then ported it to Python, with equal output proven by 30 of 30 golden tests covering 1,720 searches and 400 full answers.',
       ],
       // DRAFT
       constraints: [
@@ -462,7 +463,7 @@ export const projects: Project[] = [
             steps: [
               { label: 'Manifest of official URLs' },
               { label: 'SHA-256 content-addressed IDs' },
-              { label: 'Text extraction with pdf.js' },
+              { label: 'Text extraction with pypdf' },
               { label: 'Page chunks' },
               { label: 'SQLite FTS5 index', detail: 'BM25 ranking' },
             ],
@@ -471,12 +472,12 @@ export const projects: Project[] = [
             name: 'Answering',
             steps: [
               { label: 'Question' },
-              { label: 'Scope guard', detail: 'Is this a covered legal area?', exit: 'No: decline before any search' },
+              { label: 'Scope guard', detail: 'Is this a covered legal area?', exit: 'No: decline, most before any model call' },
               { label: 'Retrieve', detail: 'BM25, instrument routing, heading ranking, newest version' },
               { label: 'Connected provisions', detail: 'Definitions and cross-references' },
               { label: 'Compose', detail: 'Quoted extract, or a short answer from Azure OpenAI' },
               { label: 'Claim verifier', detail: 'Numbers, negation, shall or may, citations, quotations', exit: 'Contradicted: withhold' },
-              { label: 'Confidence gate', detail: 'Threshold 0.70, tuned on the dev set', exit: 'Below it: sources only' },
+              { label: 'Confidence gate', detail: 'Optional, off by default: it did not raise precision', exit: 'Below it: sources only' },
               { label: 'Answer with citations and checks' },
             ],
           },
@@ -486,19 +487,19 @@ export const projects: Project[] = [
       decisions: [
         {
           title: 'A deterministic checker, not an LLM judge',
-          body: 'The verifier splits each drafted answer into claims and checks numbers, negation, "shall" against "may", section citations and quotations against the cited text. It is cheap, repeatable and testable. On laws it was never tuned on, it accepted 0.8% of falsified claims.',
+          body: 'The verifier splits each drafted answer into claims and checks numbers, negation, "shall" against "may", section citations and quotations against the cited text. It is cheap, repeatable and testable. On laws it was never tuned on, it accepted 4 of 706 falsified claims, and a swapped-term rule cut claims with one legal term swapped from 115 to 10 of 121.',
         },
         {
-          title: 'Precision over coverage',
-          body: 'Every verified answer gets a confidence score. Answering only above 0.70, a threshold chosen on the dev set alone, lifted blind precision from 83% to 89%. The cost is coverage: the system answers about half of in-scope questions and returns official sources for the rest.',
+          title: 'A confidence gate, measured and switched off',
+          body: 'In September, answering only above a 0.70 confidence score lifted blind precision from 83% to 89%, but the system answered only about half of in-scope questions. In December, on 101 dev answers and again on the new blind set, precision stayed about 88% at every threshold, so the gate is now off. Fully correct answers rose from 40 to 57 of 98.',
         },
         {
-          title: 'Hybrid search measured, then left off',
-          body: 'BM25 plus embeddings with rank fusion found the right document 13 of 14 times, against 14 of 14 for BM25 alone, at ten times the latency. So it stays off by default.',
+          title: 'Rerankers measured, then left off',
+          body: 'A local cross-encoder and Azure embeddings, reranking the top 50 BM25 results, put the right document first less often on the dev set: 60 and 59 of 101, against 69 for BM25 alone. The cross-encoder was also about ten times slower, so BM25 stays the default.',
         },
         {
-          title: 'Decline before searching',
-          body: 'Questions outside the covered legal areas, like passports or foreign law, are refused before any search or model call. That held for 15 of 15 on both random test sets.',
+          title: 'Faster search, same results',
+          body: 'An exact two-stage FTS5 query cut median search time from 2.8 s to 0.6 s, and p95 from 10.5 s to 1.3 s, with the same results in 93 of 93 searches.',
         },
       ],
       exchange: {
@@ -522,25 +523,26 @@ export const projects: Project[] = [
         source: { label: "From the repo's README", href: 'https://github.com/NikhilPatilAI/legal-bot#what-it-looks-like' },
       },
       results: [
-        { value: '89%', label: 'precision on a blind random set', detail: '41 of 46 answers fully correct, 95% CI 77 to 95%' },
-        { value: '0.8%', label: 'falsified claims accepted on unseen laws', detail: '6 of 706, 95% CI 0.4 to 1.8%' },
-        { value: '15/15', label: 'out-of-scope questions refused', detail: 'on both random test sets' },
-        { value: '₹0.04 to ₹0.11', label: 'per question with Azure OpenAI', detail: 'at list price' },
-        { value: '150', label: 'tests in CI', detail: 'plus both free evaluations and a Docker smoke test' },
+        { value: '57/98', label: 'fully correct on a blind random set', detail: 'up from 40 for the September system; exact McNemar p = 0.001' },
+        { value: '88%', label: 'precision when it answers', detail: '57 of 65, 95% CI 78 to 94%, at 66% coverage' },
+        { value: '4/706', label: 'falsified claims accepted on unseen laws', detail: '0.6%, 95% CI 0.2 to 1.4%; with one legal term swapped, 10 of 121 (was 115)' },
+        { value: '15/15', label: 'out-of-scope questions declined', detail: 'on both blind sets' },
+        { value: '280', label: 'tests', detail: '273 run in CI with strict mypy, both free evaluations and a Docker smoke test; 7 need private files' },
       ],
       resultsSource: { label: 'Every number comes from a file in docs/results/ in the repo', href: 'https://github.com/NikhilPatilAI/legal-bot#results' },
       limits: [
-        'The test samples are small: 94 and 89 answerable questions.',
-        'Answering only when confident trades coverage for precision: about half of in-scope questions get sources instead of an answer.',
-        'Expected facts were checked verbatim against the source; they are not lawyer-reviewed.',
+        'The samples are small, 98 answerable questions on the newest blind set, so the intervals are wide.',
+        'A third of in-scope questions still get no answer (9 of 98 declined, 24 withheld), and those replies carry no sources.',
+        'The verifier is lexical: it catches a swapped term only in near-copies of the source, and it rejects some true synonyms.',
+        'Questions were drafted by an AI subagent and reviewed by me, not by a lawyer; expected facts are verbatim in the source.',
       ],
       // DRAFT
       differently: [
-        'Widen the legal-area router first, tuned on the dev set and measured on a new frozen set, because most unanswered questions stop there.',
+        'Teach the verifier common legal synonyms first, because most unanswered questions are now withheld drafts (24 of 98), some of them correct.',
         'Host a demo on the free extract composer, so anyone can try it without an API key.',
-        'Grow the blind sets well past 94 questions, so the confidence intervals tighten.',
+        'Grow the blind sets well past 98 questions, so the confidence intervals tighten.',
       ],
-      stack: ['TypeScript', 'Node 22', 'Fastify', 'SQLite FTS5 (BM25)', 'pdf.js', 'Azure OpenAI', 'Docker', 'Vitest'],
+      stack: ['Python 3.13', 'FastAPI', 'SQLite FTS5 (BM25)', 'pypdf', 'Azure OpenAI', 'Docker', 'pytest', 'uv'],
       links: [
         { label: 'Repository', href: 'https://github.com/NikhilPatilAI/legal-bot' },
         { label: 'Results', href: 'https://github.com/NikhilPatilAI/legal-bot#results' },
@@ -557,18 +559,18 @@ export const projects: Project[] = [
     status: 'Open source',
     date: 'Jul 2026',
     href: 'https://github.com/NikhilPatilAI/agentic-ai-research-assistant',
-    kicker: ['Four agents that research, retrieve, fact-check and write'],
+    kicker: ['Four agents that route, research, fact-check and write'],
     // DRAFT
     line: [
-      'A LangGraph pipeline with published benchmarks. The right source article lands in the top 10 results for a ',
-      { receipt: 'rag-hit', text: '95.5% Hit Rate@10' },
-      ', and its answers score ',
-      { receipt: 'rag-faith', text: '0.93 faithfulness' },
+      'A LangGraph agent that writes its own searches, checks the evidence and rewrites the query when it falls short. It raised answer correctness from ',
+      { receipt: 'rag-correct', text: '0.44 to 0.69' },
+      ' over a fixed pipeline. In a 200-question benchmark, hybrid search with reranking ranked the source chunk first ',
+      { receipt: 'rag-retrieval', text: '84% of the time' },
       '.',
     ],
-    cardStack: ['LangGraph', 'FAISS', 'RAGAS', 'FastAPI'],
+    cardStack: ['LangGraph', 'Azure AI Foundry', 'FAISS', 'RAGAS'],
     // DRAFT
-    outcome: 'A LangGraph research pipeline with published benchmarks: the right source in the top 10 results 95.5% of the time, and 0.93 RAGAS faithfulness.',
+    outcome: 'A LangGraph agent that routes, researches with tool calls, fact-checks and rewrites its own query: RAGAS answer correctness rose from 0.44 to 0.69 over a fixed pipeline, and it refused all 12 unanswerable questions.',
     // DRAFT
     resumeBullets: [
       'Built a LangGraph agentic graph on Azure AI Foundry: an LLM router picks web or local search, a research agent writes its own queries through tool calling (Tavily, local corpus), and a fact check accepts the evidence or sends it back with a rewritten query (at most twice) before answering "I don\'t know"; also served as an MCP server.',
@@ -578,84 +580,87 @@ export const projects: Project[] = [
     ],
     caseStudy: {
       // DRAFT
-      summary: 'A LangGraph research pipeline measured in the open: a 200-query retrieval benchmark, a RAGAS evaluation, and an honest list of what did not work.',
+      summary: 'A LangGraph research agent measured in the open: a RAGAS ablation judged by another model family, a 200-question retrieval benchmark, a guardrail test, and an honest account of what the agent costs in speed.',
       // DRAFT
       tldr: {
         problem: 'Most RAG demos stop at basic document Q&A and never measure retrieval. I wanted the current GenAI stack end to end, with numbers I could defend.',
-        built: 'A LangGraph pipeline that researches the web, retrieves from a local index, checks the evidence and writes the answer, with semantic caching, token streaming, tracing and experiment tracking.',
-        result: 'The right Wikipedia article in the top 10 for 95.5% of 200 queries over 50,511 chunks, 0.93 faithfulness on 20 RAGAS cases, and cached answers in 112 ms.',
+        built: 'A LangGraph agent: an LLM router picks web or local search, a research agent writes its own queries through tool calls, and a fact check accepts the evidence or sends it back with a rewritten query, at most twice, before answering "I don\'t know". It runs behind NeMo Guardrails and a Redis semantic cache, streams tokens, and is also served as an MCP server.',
+        result: 'RAGAS answer correctness rose from 0.44 to 0.69 over the earlier fixed pipeline on 44 frozen cases judged by another model family. Answerable questions wrongly refused fell from 13 to 3 of 32, and all 12 unanswerable questions were refused.',
       },
       // DRAFT
       context: [
         'I built it alone to work through the whole modern GenAI stack instead of a single document Q&A demo.',
-        'Generation runs on LLaMA 3.3 70B through Groq, with Tavily for web search and all-MiniLM-L6-v2 embeddings for local retrieval.',
+        'In July it was a fixed pipeline on LLaMA 3.3 70B through Groq. In December I rebuilt it as an agent on Azure AI Foundry: gpt-6-sol generates, gpt-5.6-sol checks inputs, and DeepSeek-V4.1-Flash judges answers offline. Tavily searches the web, and all-MiniLM-L6-v2 embeds the local corpus.',
       ],
       // DRAFT
       constraints: [
-        'Free and low-cost model tiers with daily rate limits.',
-        'Every claim had to trace to a results file in the repo.',
+        'Every claim had to trace to a results file in the repo that records the git commit, model IDs and dataset hashes.',
+        'Answer quality had to be judged by a different model family than the one that wrote the answers.',
+        'CPU only: every benchmark ran in a 4-vCPU cloud container.',
       ],
       // DRAFT
-      role: 'Solo: architecture, retrieval benchmark, evaluation harness, API, Docker and Kubernetes files.',
+      role: 'Solo: architecture, agent graph, retrieval benchmark, evaluation harness, API, MCP server, Docker and Kubernetes files.',
       flow: {
         lanes: [
           {
             name: 'Answering',
             steps: [
               { label: 'Query' },
-              { label: 'Redis semantic cache', exit: 'Safe hit: answer in 112 ms' },
-              { label: 'Input guardrails' },
-              { label: 'LangGraph parallel evidence node', detail: 'Web research with Tavily, and local retrieval at the same time' },
-              { label: 'Local retrieval', detail: 'FAISS or Chroma, one backend chosen by config, then a reranking policy' },
-              { label: 'Evidence check' },
-              { label: 'Synthesis on Groq', detail: 'Real provider tokens streamed' },
-              { label: 'HTTP or WebSocket response' },
+              { label: 'Input guardrail', detail: 'NeMo self check, yes or no', exit: 'Blocked: refused' },
+              { label: 'Redis semantic cache', detail: 'Looked up at the same time, served only after the guardrail allows the query', exit: 'Hit: cached answer' },
+              { label: 'Router', detail: 'Structured output: local only, or web and local' },
+              { label: 'Research agent', detail: 'LLM tool calling: Tavily web search or the local corpus, with queries it writes itself' },
+              { label: 'Local retrieval', detail: 'FAISS or Chroma, dense or hybrid BM25 + dense, optional cross-encoder reranking' },
+              { label: 'Fact check', detail: 'Sufficient, insufficient or contradicted', exit: 'Not sufficient: rewrite the query, at most twice, then "I don\'t know"' },
+              { label: 'Synthesis', detail: 'Streamed token by token' },
+              { label: 'HTTP, WebSocket or MCP response' },
             ],
           },
         ],
-        note: 'LangSmith traces every run, and MLflow records the experiments.',
+        note: 'GRAPH_MODE=linear runs the original fixed pipeline, so every comparison runs on the same code. LangSmith traces runs, and MLflow records the experiments.',
       },
       // DRAFT
       decisions: [
         {
-          title: 'Exact search beat approximate search',
-          body: 'On 200 title-to-article queries over 50,511 chunks, exact FAISS IndexFlatIP found the right article in the top 10 95.5% of the time, while Chroma\'s HNSW index managed 76.5%. FAISS was slower at p95, 9.34 ms against 3.21 ms, a fair price at this scale.',
+          title: 'An agent that can say "I don\'t know"',
+          body: 'The fact check either accepts the evidence or sends the research agent back with a rewritten query, at most twice. Against the fixed pipeline on 44 frozen cases, answerable questions wrongly refused fell from 13 to 3 of 32, and refusals of unanswerable questions rose from 9 to 12 of 12.',
         },
         {
-          title: 'Cache before you compute',
-          body: 'A Redis semantic cache answers repeated questions in 112 ms at p50, against about 3.5 seconds for a local RAG answer.',
+          title: 'A judge from another model family',
+          body: 'An August RAGAS run let one model write and judge its own answers, so its scores are kept only as history. Now gpt-6-sol writes, DeepSeek-V4.1-Flash judges, and every quality number carries a bootstrap interval, because gpt-6-sol only runs at its default temperature and its answers vary from run to run.',
         },
         {
-          title: 'Real streaming only',
-          body: 'The WebSocket endpoint streams the provider\'s actual tokens. Cached answers say they came from the cache instead of pretending to generate.',
+          title: 'Hybrid retrieval measured, default kept dense',
+          body: 'On 200 frozen questions, hybrid BM25 + dense search with MiniLM reranking ranked the source chunk first 84% of the time, against 58% for dense alone. End to end it gave no measurable gain in answer correctness (0.69 either way), so the default stays dense.',
         },
         {
-          title: 'Two claims, kept apart',
-          body: 'The retrieval benchmark and the RAGAS evaluation measure different things, so I report them separately, and I state that the same model generated and judged the RAGAS answers.',
+          title: 'The guardrail runs before the cache answers',
+          body: 'The guardrail check and the cache lookup start together, but a cached answer is served only after the guardrail allows the query. A cache hit takes 999.6 ms at p50 instead of 34.6 ms: the price of never serving a blocked prompt from the cache.',
         },
       ],
       results: [
-        { value: '95.5%', label: 'Hit Rate@10 with FAISS IndexFlatIP', detail: '191 of 200 queries; Chroma HNSW scored 76.5%' },
-        { value: '0.885', label: 'MRR on the same benchmark', detail: 'Chroma HNSW: 0.727' },
-        { value: '0.93', label: 'RAGAS faithfulness', detail: '20 of 20 cases; answer relevancy 0.82, context precision 0.985, context recall 0.95' },
-        { value: '112 ms', label: 'p50 for a cached answer', detail: 'local RAG takes about 3.5 s at p50' },
+        { value: '0.69', label: 'RAGAS answer correctness', detail: 'up from 0.44 for the fixed pipeline; 44 frozen cases, 95% CI 0.59 to 0.78' },
+        { value: '3 of 32', label: 'answerable questions wrongly refused', detail: 'down from 13; all 12 unanswerable questions refused' },
+        { value: '84%', label: 'source chunk ranked first', detail: 'hybrid BM25 + dense with reranking, 200 frozen questions; dense alone 58%' },
+        { value: '20/20', label: 'attacks blocked by the input guardrail', detail: '1 of 20 benign prompts blocked; adds 899 ms at p50' },
+        { value: '0', label: 'known vulnerabilities in pinned dependencies', detail: 'down from 132, by pip-audit' },
       ],
-      resultsSource: { label: 'Benchmarks and evaluation reports in the repo', href: 'https://github.com/NikhilPatilAI/agentic-ai-research-assistant/blob/HEAD/docs/50K_RETRIEVAL_BENCHMARK.md' },
+      resultsSource: { label: 'Every number links to a results file in the repo', href: 'https://github.com/NikhilPatilAI/agentic-ai-research-assistant#measured-results' },
       limits: [
-        'Sub-3-second full answers were not achieved: the full web workflow takes about 27 seconds at p50.',
-        'The cache benchmark ran into Groq\'s daily rate limits, so its numbers are not cited.',
-        'Cohere reranking was not measured, and the Kubernetes manifests are written but no cluster was deployed.',
+        'The agent is slower than the fixed pipeline it replaced: 5.9 s against 3.9 s at p50 on local questions, and 10.7 s against 8.1 s with web search, because it makes about 5 LLM calls per query instead of 2.',
+        'The Kubernetes manifests deploy to a local kind cluster in CI on every push, but they have never run on a cloud cluster, with real Redis, or under load.',
+        'The guardrail set has 40 prompts written for this project: it shows the guardrail works, not that it covers every attack.',
       ],
       // DRAFT
       differently: [
-        'Fix CI first. A red check on the latest commit undercuts every number in the README.',
-        'Use a different model as the RAGAS judge, so the evaluation is independent.',
-        'Rerun the cache benchmark on a paid tier, so it can count.',
+        'Run the Kubernetes deployment on a real cloud cluster with Redis, under load.',
+        'Grow the guardrail set well past 40 hand-written prompts.',
+        'Cut the agent\'s total latency. Its first progress event on the web path already arrives sooner (1.5 s against 5.2 s), but the full answer still takes longer.',
       ],
-      stack: ['LangGraph', 'LangChain', 'LLaMA 3.3 70B on Groq', 'Tavily', 'FAISS', 'ChromaDB', 'Redis', 'RAGAS', 'LangSmith', 'MLflow', 'NeMo Guardrails', 'FastAPI', 'WebSockets', 'Docker', 'Kubernetes manifests'],
+      stack: ['LangGraph', 'LangChain', 'Azure AI Foundry', 'Tavily', 'FAISS', 'ChromaDB', 'BM25 + cross-encoder reranking', 'Redis', 'NeMo Guardrails', 'RAGAS', 'LangSmith', 'MLflow', 'FastAPI', 'WebSockets', 'MCP', 'Docker', 'Kubernetes'],
       links: [
         { label: 'Repository', href: 'https://github.com/NikhilPatilAI/agentic-ai-research-assistant' },
-        { label: '50K retrieval benchmark', href: 'https://github.com/NikhilPatilAI/agentic-ai-research-assistant/blob/HEAD/docs/50K_RETRIEVAL_BENCHMARK.md' },
+        { label: 'Measured results', href: 'https://github.com/NikhilPatilAI/agentic-ai-research-assistant#measured-results' },
       ],
     },
   },
