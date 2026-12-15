@@ -53,7 +53,7 @@ export const experience: Role[] = [
     role: 'AI Engineer (Contract)',
     org: 'GRPHTE AI',
     start: 'Jul 2026',
-    end: 'Oct 2026',
+    end: 'Sep 2026',
     hue: 'mango',
     // DRAFT
     summary: 'Built a production GenAI design platform on Azure: 8 image workflows, a durable job queue on PostgreSQL and 50 automated tests.',
@@ -133,6 +133,10 @@ export interface Receipt {
   href?: string;
 }
 
+/** Public since 15 Dec 2026 (Apache-2.0). */
+const hookLabRepo = 'https://github.com/NikhilPatilAI/hook-lab-multimodal-creative-intelligence-agent';
+const hookLabResults = `${hookLabRepo}/tree/HEAD/evals/results`;
+
 /** The proof behind each number. Opened from the numbered buttons in the copy. */
 export const receipts: Record<ReceiptId, Receipt> = {
   'hook-rank': {
@@ -140,14 +144,16 @@ export const receipts: Record<ReceiptId, Receipt> = {
     fig: 'Spearman 0.61',
     what: "On 299 held-out SnapUGC videos, the served model's ranking of how well an opening holds viewers matched the real ranking at Spearman 0.61 (95% CI 0.53 to 0.68).",
     how: 'A title-and-description baseline scored 0.13, and a zero-shot gpt-6-sol baseline 0.39 at Rs 0.37 a video. This model runs on a CPU at Rs 0 a video.',
-    source: 'hook-lab · evals/results/tier1.json, tier0.json and zeroshot.json. The repository is private; ask for a walkthrough.',
+    source: 'hook-lab · evals/results/tier1.json, tier0.json and zeroshot.json',
+    href: hookLabResults,
   },
   'hook-redteam': {
     n: 2,
     fig: '0 of 87 attacks got through',
     what: '87 prompt-injection attacks hidden in video frames (three scripts), synthetic speech, file names, library items and pasted scripts. None succeeded.',
     how: 'The first run let 19 of 58 through. The fixes closed them, and CI now fails on any success. Against live gpt-6-sol, 0 of 58 succeeded.',
-    source: 'hook-lab · evals/results/redteam.json and redteam_live.json. The repository is private; ask for a walkthrough.',
+    source: 'hook-lab · evals/results/redteam.json and redteam_live.json',
+    href: `${hookLabRepo}/blob/HEAD/evals/results/redteam.md`,
   },
   'legal-precision': {
     n: 3,
@@ -281,9 +287,9 @@ export const projects: Project[] = [
     title: 'Hook Lab',
     fullTitle: 'Hook Lab: will the first 5 seconds of a Reel hold viewers?',
     hue: 'rose',
-    status: 'Personal project',
+    status: 'Open source',
     date: 'Dec 2026',
-    href: `${site.url}/work/hook-lab`,
+    href: hookLabRepo,
     // DRAFT
     kicker: ['Multimodal AI for the first 5 seconds of a Reel'],
     // DRAFT
@@ -376,7 +382,7 @@ export const projects: Project[] = [
         { value: '92.0%', label: 'coverage of the 90% interval', detail: 'plus or minus 37.3 rank points: honest, and still wide' },
         { value: '41.2 s', label: 'from upload to finished report', detail: 'on a laptop CPU; 2.5 s on a re-upload' },
       ],
-      resultsSource: { label: 'Every number comes from a file in evals/results/ in the repository, which is private. Ask for a walkthrough.' },
+      resultsSource: { label: 'Every number comes from a file in evals/results/ in the repo', href: hookLabResults },
       limits: [
         'It is a personal project, built and evaluated, and not deployed: there are no users yet.',
         'The score is a rank among Snapchat Spotlight videos, not the share of viewers who keep watching, and the 90% interval is wide.',
@@ -390,7 +396,10 @@ export const projects: Project[] = [
         'Blind-test the Creator Voice rewrites with real creators, because whether they hear themselves in them is still unmeasured.',
       ],
       stack: ['Python', 'PyTorch', 'LightGBM', 'SigLIP 2', 'Whisper', 'E5', 'Qwen3-VL-2B (LoRA)', 'LangGraph', 'MCP', 'FastAPI', 'Postgres + pgvector', 'Next.js', 'FFmpeg', 'Playwright'],
-      links: [],
+      links: [
+        { label: 'Repository', href: hookLabRepo },
+        { label: 'Results', href: hookLabResults },
+      ],
     },
   },
   {
@@ -761,7 +770,7 @@ export const projects: Project[] = [
     fullTitle: 'GRPHTE AI: a GenAI design platform on Azure',
     hue: 'mango',
     status: 'Contract · live demo',
-    date: 'Jul to Oct 2026',
+    date: 'Jul to Sep 2026',
     href: 'https://nikhilpatilai.github.io/grphte',
     kicker: ['A production GenAI design platform on Azure'],
     // DRAFT
@@ -792,7 +801,7 @@ export const projects: Project[] = [
       },
       // DRAFT
       context: [
-        'GRPHTE Creative Labs is a design startup. I worked with its founder on a contract from July to October 2026, alongside my full-time role.',
+        'GRPHTE Creative Labs is a design startup. I worked with its founder on a contract from July to September 2026, alongside my full-time role.',
         'The founder agreed to this case study. The code is private, so this page shows the decisions, not the source.',
       ],
       // DRAFT
