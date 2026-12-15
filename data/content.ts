@@ -285,7 +285,7 @@ export const projects: Project[] = [
   {
     slug: 'hook-lab',
     title: 'Hook Lab',
-    fullTitle: 'Hook Lab: will the first 5 seconds of a Reel hold viewers?',
+    fullTitle: 'Hook Lab: Multimodal Creative Intelligence Agent',
     hue: 'rose',
     status: 'Open source',
     date: 'Dec 2026',
