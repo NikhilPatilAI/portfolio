@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { certifications, education, experience, podcast, resume, site, socials, stack } from '@/data/content';
+import { certifications, education, experience, podcast, resume, site, socials } from '@/data/content';
 import { PrintButton } from './print-button';
 
 export const metadata: Metadata = {
@@ -41,6 +41,9 @@ export default function ResumePage() {
             <li>
               <a href={socials.github.href}>{display(socials.github.href)}</a>
             </li>
+            <li>
+              <a href={site.url}>{display(site.url)}</a>
+            </li>
           </ul>
         </header>
 
@@ -76,7 +79,7 @@ export default function ResumePage() {
           {resume.projects.map((p) => (
             <div key={p.slug} className="r-item">
               <div className="r-row">
-                <h3>{p.fullTitle}</h3>
+                <h3>{p.resumeTitle ?? p.fullTitle}</h3>
                 <span className="r-when">{p.date}</span>
               </div>
               <ul>
@@ -92,14 +95,11 @@ export default function ResumePage() {
         <section aria-labelledby="r-skills">
           <h2 id="r-skills">Skills</h2>
           <div className="r-skills">
-            {stack.map((g) => (
-              <p key={g.id}>
-                <b>{g.title}:</b> {g.tools.join(', ')}
+            {resume.skills.map((g) => (
+              <p key={g.title}>
+                <b>{g.title}:</b> {g.text}
               </p>
             ))}
-            <p>
-              <b>{resume.extraSkills.title}:</b> {resume.extraSkills.tools.join(', ')}
-            </p>
           </div>
         </section>
 

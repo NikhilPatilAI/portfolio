@@ -44,7 +44,8 @@ const knowledge = [
     .map((s) => `${s.label} ${s.href}`)
     .join('; ')}`,
   `Resume summary: ${resume.summary}`,
-  `Top skills: ${topSkills.join(', ')}. Also: ${resume.extraSkills.tools.filter((t) => !topSkills.includes(t)).join(', ')}.`,
+  `Top skills: ${topSkills.join(', ')}.`,
+  `Skills, as on his resume:\n${bullets(resume.skills.map((g) => `${g.title}: ${g.text}`))}`,
 
   '# Projects',
   ...projects.map(projectText),

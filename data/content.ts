@@ -57,11 +57,12 @@ export const experience: Role[] = [
     hue: 'mango',
     // DRAFT
     summary: 'Built a production GenAI design platform on Azure: 8 image workflows, a durable job queue on PostgreSQL and 50 automated tests.',
-    // DRAFT, the same facts as the GRPHTE AI case study
+    // Same as the resume file (15 Dec 2026): AI/ML work only. Shown on /resume and /resume.pdf.
     bullets: [
-      'Built a production GenAI design platform on Azure: 8 image workflows across a 15-tool canvas on Azure OpenAI, behind a multi-provider model registry.',
-      'Designed a durable job queue on PostgreSQL with transactional credit reservation, idempotency keys, compare-and-swap claims across replicas, 3 retry attempts and refunds.',
-      'Deployed on Azure Container Apps with private Blob Storage over managed identity, telemetry in Log Analytics, and 50 automated tests.',
+      'Built the model-serving layer for GRPHTE AI, an AI design tool on Azure Container Apps: a FastAPI service with one provider interface over OpenAI and Azure gpt-image models (generate, inpaint, upscale, variations, sketch-to-render), with bounded retries, timeouts, cost guards, and strict image-input validation.',
+      'Engineered a fault-tolerant async AI inference pipeline (retries, leases, cancellation, exactly-once credit refunds); a 500-job, 8-worker stress test with injected model failures, rate limits and hangs kept every job in one final state with credits balanced, paid model calls per job capped at 3 (from up to 9), and a local benchmark showed 2x throughput (170 vs 86 jobs/s).',
+      'Replaced an availability-only check with per-workflow image quality evals (CLIP score, masked SSIM, sharpness vs bicubic, Canny edge F1, CLIP diversity) and gates calibrated from repeated runs; the first real-model run caught two feature bugs (an inpaint mask-format mismatch and an upscale scale error).',
+      'Added AI observability: privacy-minimized telemetry for every model call (model, latency, credits, error class) and KQL queries in Azure Log Analytics for daily volume, p50/p95 latency per model, error rate by category, and estimated cost per generation.',
     ],
     link: '/work/grphte-ai',
   },
@@ -74,10 +75,10 @@ export const experience: Role[] = [
     hue: 'mint',
     // DRAFT, from your resume bullets
     summary: 'Classification, regression and clustering models in Azure ML Studio with experiment tracking, SQL on Azure PostgreSQL, and Power BI dashboards for KPI tracking.',
-    // DRAFT, from your resume bullets
+    // Same as the resume file (15 Dec 2026).
     bullets: [
-      'Built classification, regression and clustering models in Azure ML Studio with experiment tracking, preprocessing, feature engineering and train/test splits.',
-      'Queried Azure PostgreSQL with SQL and built Power BI dashboards for KPI tracking, cleaning data with Power Query.',
+      'Fitted and evaluated classification, regression, and clustering models in Azure Machine Learning Studio using experiment tracking; performed data preprocessing, feature engineering, and train/test splitting, querying Azure PostgreSQL via SQL.',
+      'Produced Power BI dashboards for KPI tracking and business intelligence reporting, applying data cleaning and transformation in Power Query to turn raw data into clear visuals.',
     ],
   },
 ];
@@ -268,6 +269,8 @@ export interface Project {
   slug: string;
   title: string;
   fullTitle: string;
+  /** The heading on /resume and /resume.pdf, when the resume file names the project differently. */
+  resumeTitle?: string;
   hue: Hue;
   status: string;
   date: string;
@@ -303,11 +306,11 @@ export const projects: Project[] = [
     cardStack: ['LightGBM', 'SigLIP 2 + Whisper', 'LangGraph', 'FastAPI'],
     // DRAFT
     outcome: 'Predicts whether the first 5 seconds of a Reel or Short hold viewers: Spearman 0.61 on 299 held-out videos on a CPU, against 0.39 for a zero-shot LLM; 0 of 87 hidden injection attacks got through.',
-    // From hook-lab docs/RESUME_BULLETS.md (refreshed 14 Dec 2026).
+    // Same as the resume file (15 Dec 2026).
     resumeBullets: [
-      'Trained a stacked model (LightGBM on 42 measured hook features plus a fusion network over SigLIP 2, Whisper and E5 embeddings) on 2,010 SnapUGC videos: Spearman 0.61 [0.53, 0.68] on 299 held-out videos against 0.13 for a metadata baseline, with a conformal 90% interval covering 92.0%.',
-      'Built a LangGraph agent and MCP server with Postgres-checkpointed human approvals, per-node tool allow-lists and code-enforced citations; red-teamed it with 87 injection attacks hidden in frames, speech, file names and scripts, from 19 of 58 getting through to 0 of 87, with CI failing on any success.',
-      'Built an edit search that renders six FFmpeg edits and keeps one only when every ensemble member beats a measured 3.8 point noise margin: a weak opening went from 46.2 to 63.9 (lower bound +9.95).',
+      'Trained a stacked model (LightGBM on 42 measured hook features plus a fusion network over SigLIP 2, Whisper, and E5 embeddings) on 2,010 SnapUGC videos to predict whether a Reel or Short holds viewers past 5 seconds: Spearman 0.61 on 299 held-out videos vs 0.13 for a metadata baseline and 0.39 for a zero-shot GPT baseline, at zero API cost on CPU.',
+      'Fine-tuned Qwen3-VL-2B with LoRA on free Kaggle T4 GPUs, lifting the stacked model to Spearman 0.70, a paired gain of +0.082 (95% CI +0.034 to +0.128) on the same held-out videos.',
+      'Built a LangGraph agent and MCP server with Postgres-checkpointed human approvals, per-node tool allow-lists, and code-enforced citations: 20 of 21 live diagnoses were grounded on the first try, and red-teaming with 87 injection attacks hidden in frames, speech, and file names went from 19 of 58 succeeding to 0 of 87, now enforced in CI.',
     ],
     caseStudy: {
       // DRAFT
@@ -406,6 +409,7 @@ export const projects: Project[] = [
     slug: 'legal-bot',
     title: 'Legal Bot',
     fullTitle: 'Legal Bot: verified RAG for Indian law',
+    resumeTitle: 'Legal Bot: Verified RAG for Indian Law',
     hue: 'sky',
     status: 'Open source',
     date: 'Sep 2026',
@@ -424,9 +428,10 @@ export const projects: Project[] = [
     outcome: 'Answers Indian law questions only from official PDFs and checks every claim: 89% precision on a blind test, and only 0.8% of false claims got through.',
     // DRAFT
     resumeBullets: [
-      'Built retrieval-augmented question answering over a corpus of 5,082 official Indian legal PDFs, citing the exact document and page for every answer.',
-      'Designed a deterministic claim verifier (numbers, negation, shall/may, citations, quotations) that accepted 0.8% of falsified claims (6/706) on laws it was never tuned on.',
-      'Raised blind-set precision from 83% to 89% (41/46) with a 0.70 confidence threshold tuned on the dev set; refused 15/15 out-of-scope questions at ₹0.04 to ₹0.11 per question.',
+      'Built a citation-grounded RAG system over 5,082 official Indian law PDFs (92,658 chunks) whose deterministic claim-level verifier (numbers, negation, "shall/may", citations, quotes) withholds contradicted answers; answers cite the exact document and page.',
+      'On a blind test set (seeded random samples, frozen by hash, one run per system), fully correct answers rose from 40 to 57 of 98 (exact McNemar p = 0.001) at 88% precision (57 of 65 answered), with all 15 of 15 out-of-scope questions declined.',
+      'On laws it was never tuned on, the verifier accepts only 4 of 706 falsified claims and 10 of 121 swapped-term claims (down from 115), while rejecting 7 of 362 true claims.',
+      'Cut median search time from 2.8 s to 0.6 s with an exact two-stage FTS5 query (same results in 93 of 93 searches), then ported the system from TypeScript to Python with equal output proven by golden tests (30 of 30, 1,720 searches and 400 answers).',
     ],
     caseStudy: {
       // DRAFT
@@ -547,6 +552,7 @@ export const projects: Project[] = [
     title: 'Agentic RAG',
     // Every long name starts with the short one, so a project is called the same thing in every view.
     fullTitle: 'Agentic RAG: a four-agent research assistant',
+    resumeTitle: 'Agentic AI Research Assistant: Agentic RAG with Tool Calling and Self-Correction',
     hue: 'grape',
     status: 'Open source',
     date: 'Jul 2026',
@@ -565,9 +571,10 @@ export const projects: Project[] = [
     outcome: 'A LangGraph research pipeline with published benchmarks: the right source in the top 10 results 95.5% of the time, and 0.93 RAGAS faithfulness.',
     // DRAFT
     resumeBullets: [
-      'Built a LangGraph research assistant whose agents run web research and local retrieval in parallel, check the evidence and stream the answer over WebSockets.',
-      'Benchmarked 200 queries over 50,511 Wikipedia chunks: FAISS IndexFlatIP reached 95.5% Hit Rate@10 and 0.885 MRR, against 76.5% for Chroma HNSW.',
-      'Scored 0.93 faithfulness, 0.82 answer relevancy, 0.985 context precision and 0.95 context recall on 20 RAGAS cases; added a Redis semantic cache that answers repeats in 112 ms at p50.',
+      'Built a LangGraph agentic graph on Azure AI Foundry: an LLM router picks web or local search, a research agent writes its own queries through tool calling (Tavily, local corpus), and a fact check accepts the evidence or sends it back with a rewritten query (at most twice) before answering "I don\'t know"; also served as an MCP server.',
+      'Raised RAGAS answer correctness from 0.44 to 0.69 over the earlier linear pipeline on 44 frozen cases judged by a different model family, while wrongly refused answerable questions fell from 13 to 3 of 32 and all 12 unanswerable questions were refused.',
+      'Indexed 50,511 Wikipedia chunks in FAISS and ChromaDB and benchmarked retrieval on 200 frozen questions: hybrid BM25 + dense search with cross-encoder reranking ranked the source chunk first 84% of the time vs 58% for dense alone.',
+      'Hardened serving: NeMo Guardrails blocked 20 of 20 attacks (1 of 20 benign prompts blocked), shared Redis rate limits, 0 known vulnerabilities in pinned dependencies (from 132), and CI deploying Kubernetes manifests to a kind cluster on every push.',
     ],
     caseStudy: {
       // DRAFT
@@ -1027,11 +1034,20 @@ export const hasNow = Boolean(now.updated) && [now.building, now.learning, now.r
 
 /** The /resume page and /resume.pdf both read from here, so they never drift apart. */
 export const resume = {
-  // DRAFT
-  summary: `AI/ML engineer with about ${yearsWorked(experience)} years of experience building retrieval-augmented generation, LangGraph agents and QLoRA fine-tunes with published benchmarks, plus ML training pipelines and MLOps on Azure. Creator and host of ${podcast.name}, a ${podcast.episodes.length}-episode Hinglish podcast that explains AI to beginners.`,
-  // GRPHTE AI already appears under Experience. Gemma Shorts made way for Hook Lab, as on the resume file (14 Dec 2026).
-  projects: projects.filter((p) => p.slug !== 'grphte-ai' && p.slug !== 'gemma-shorts'),
-  extraSkills: { title: 'Languages and tools', tools: ['Python', 'PyTorch', 'scikit-learn', 'SQL', 'TypeScript', 'Git', 'Linux'] },
+  // Same as the resume file (15 Dec 2026), minus the Ind-Zone product details (site rule, Nikhil, 23 Oct).
+  summary: `AI/ML Engineer with about ${yearsWorked(experience)} years of experience building, evaluating, and deploying production generative AI, machine learning, and computer vision systems. Focused on LLM applications and AI agents (tool calling, MCP): agentic RAG (LangGraph, FAISS, RAGAS), multimodal LoRA fine-tuning (Qwen3-VL), and Azure MLOps (MLflow, Docker, Kubernetes). Built an agentic RAG system that raised answer correctness from 0.44 to 0.69, a claim-verified legal RAG system that lifted fully correct answers from 40 to 57 of 98 on a blind test set, and a video retention model reaching Spearman 0.70. Shipped a GenAI design platform on Azure Container Apps.`,
+  // Same order as the resume file. GRPHTE AI already appears under Experience.
+  projects: ['agentic-rag', 'hook-lab', 'legal-bot'].flatMap((slug) => projects.filter((p) => p.slug === slug)),
+  // The resume file's skills section, word for word. The home page Stack section keeps its own groups.
+  skills: [
+    { title: 'Generative AI / LLMs', text: 'retrieval-augmented generation (RAG), AI agents (tool calling, MCP), LangGraph, LangChain, LLM fine-tuning (QLoRA, LoRA, PEFT), prompt engineering, conversational AI (chatbots), Hugging Face Transformers, Azure OpenAI, NeMo Guardrails' },
+    { title: 'Retrieval / Evaluation', text: 'vector databases (FAISS, ChromaDB), embeddings, semantic search, hybrid search, LLM evaluation (RAGAS)' },
+    { title: 'Machine Learning / Deep Learning', text: 'PyTorch, TensorFlow/Keras, scikit-learn, statistics, NLP, supervised/unsupervised learning' },
+    { title: 'MLOps', text: 'MLflow, Docker, Kubernetes, CI/CD (GitHub Actions), FastAPI, REST APIs, model deployment and monitoring' },
+    { title: 'Cloud', text: 'Microsoft Azure (Azure Machine Learning, Azure AI Foundry, Container Apps), AWS (Bedrock), GCP (Vertex AI)' },
+    { title: 'Computer Vision / Edge AI', text: 'object detection (YOLO), image processing, OpenCV, TensorRT, ONNX, quantization, NVIDIA Jetson' },
+    { title: 'Languages / Tools', text: 'Python, SQL, PostgreSQL, NoSQL (Cosmos DB), NumPy, Pandas, Git, Linux' },
+  ],
   teaching: `Creator and host, ${podcast.name}: ${podcast.episodes.length} Hinglish episodes on AI for Indian beginners and CS students, Nov 2025 to May 2026.`,
 };
 

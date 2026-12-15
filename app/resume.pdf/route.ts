@@ -1,5 +1,5 @@
 import { PDFDocument, PDFString, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from 'pdf-lib';
-import { certifications, education, experience, podcast, resume, site, socials, stack, topSkills } from '@/data/content';
+import { certifications, education, experience, podcast, resume, site, socials, topSkills } from '@/data/content';
 
 /**
  * /resume.pdf: the same text as /resume, typeset with pdf-lib when the site builds. Helvetica keeps the file small
@@ -7,13 +7,13 @@ import { certifications, education, experience, podcast, resume, site, socials, 
  */
 
 const PAGE: [number, number] = [595.28, 841.89]; // A4 in points
-const MARGIN = 52;
+const MARGIN = 42;
 const WIDTH = PAGE[0] - MARGIN * 2;
 const INK = rgb(17 / 255, 19 / 255, 24 / 255);
 const SOFT = rgb(59 / 255, 63 / 255, 72 / 255);
 const LINE = rgb(0.86, 0.87, 0.9);
 const BODY = 9.7;
-const LEAD = 13.4;
+const LEAD = 12.6;
 
 const display = (href: string) => href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
@@ -80,7 +80,9 @@ class Sheet {
   /** A bold label followed by text on the same line, as in "Agents and RAG: LangGraph, ...". */
   labelled(label: string, text: string) {
     const style = { font: this.regular, size: BODY };
-    const labelWidth = this.bold.widthOfTextAtSize(label, BODY);
+    // The label keeps its trailing space for text extraction; the extra 2 pt keeps a visible gap in viewers whose
+    // stand-in for Helvetica Bold runs wider than the standard metrics (long labels with "/" lost the gap).
+    const labelWidth = this.bold.widthOfTextAtSize(label, BODY) + 2;
     this.wrap(text, style, WIDTH, WIDTH - labelWidth).forEach((line, i) => {
       this.room(LEAD);
       if (i === 0) this.draw(label, MARGIN, { font: this.bold, size: BODY });
@@ -209,15 +211,14 @@ async function render() {
 
   s.heading('Projects');
   resume.projects.forEach((p) => {
-    s.row(p.fullTitle, p.date);
+    s.row(p.resumeTitle ?? p.fullTitle, p.date);
     p.resumeBullets.forEach((b) => s.bullet(b));
     s.text(display(p.href), { font: regular, size: 8.8, color: SOFT, lead: 12 }, p.href);
     s.gap(6);
   });
 
   s.heading('Skills');
-  stack.forEach((g) => s.labelled(`${g.title}: `, g.tools.join(', ')));
-  s.labelled(`${resume.extraSkills.title}: `, resume.extraSkills.tools.join(', '));
+  resume.skills.forEach((g) => s.labelled(`${g.title}: `, g.text));
 
   s.heading('Education');
   education.forEach((e) => {
