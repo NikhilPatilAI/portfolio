@@ -45,9 +45,15 @@ export const experience: Role[] = [
     start: 'Jun 2025',
     end: 'Present',
     hue: 'sky',
-    // Approved default (Nikhil, 23 Oct), from the wording on your LinkedIn About. No product details.
-    summary: 'ML models trained and deployed for a retail automation product, with training pipelines in Azure Machine Learning and MLflow.',
-    bullets: [],
+    // Full role since 15 Dec 2026 (Nikhil lifted the 23 Oct no-product-details rule). Bullets match the resume file.
+    summary: 'Trained and deployed deep learning models for an AI smart shopping trolley piloted in a live retail store (96% mAP@0.5, under 50 ms), with MLOps pipelines in Azure Machine Learning and MLflow.',
+    bullets: [
+      'Owned the end-to-end machine learning lifecycle for an AI retail product: trained deep learning (CNN) models in Python and PyTorch that reached 96% mAP@0.5 on a held-out test set with real-time inference under 50 ms per frame.',
+      'Built MLOps data and training pipelines in Azure Machine Learning: curated and labeled a 500,000+ image dataset with reproducible data preprocessing, training, and model evaluation, plus experiment tracking and model versioning in MLflow.',
+      'Deployed ML models to production hardware in an AI Smart Shopping Trolley piloted in a live retail store, optimizing inference with TensorRT FP16 on NVIDIA Jetson and combining model predictions with weight-sensor signals to automate billing.',
+      'Ran error analysis on in-store failures, traced them to a data distribution shift (store lighting), and fixed it with image preprocessing and controlled lighting, improving model robustness.',
+      'Designed a scalable cloud ML inference architecture on Azure (central model serving, on-device fallback) and helped secure $25,000 in Azure cloud credits plus NVIDIA H100/A100 GPU access through Microsoft for Startups.',
+    ],
   },
   {
     role: 'AI Engineer (Contract)',
@@ -412,7 +418,7 @@ export const projects: Project[] = [
     resumeTitle: 'Legal Bot: Verified RAG for Indian Law',
     hue: 'sky',
     status: 'Open source',
-    date: 'Sep 2026',
+    date: 'Dec 2026',
     href: 'https://github.com/NikhilPatilAI/legal-bot',
     kicker: ['Verified ', { gloss: 'rag', text: 'RAG' }, ' for Indian law'],
     // DRAFT
@@ -557,7 +563,7 @@ export const projects: Project[] = [
     resumeTitle: 'Agentic AI Research Assistant: Agentic RAG with Tool Calling and Self-Correction',
     hue: 'grape',
     status: 'Open source',
-    date: 'Jul 2026',
+    date: 'Dec 2026',
     href: 'https://github.com/NikhilPatilAI/agentic-ai-research-assistant',
     kicker: ['Four agents that route, research, fact-check and write'],
     // DRAFT
@@ -1039,8 +1045,8 @@ export const hasNow = Boolean(now.updated) && [now.building, now.learning, now.r
 
 /** The /resume page and /resume.pdf both read from here, so they never drift apart. */
 export const resume = {
-  // Same as the resume file (15 Dec 2026), minus the Ind-Zone product details (site rule, Nikhil, 23 Oct).
-  summary: `AI/ML Engineer with about ${yearsWorked(experience)} years of experience building, evaluating, and deploying production generative AI, machine learning, and computer vision systems. Focused on LLM applications and AI agents (tool calling, MCP): agentic RAG (LangGraph, FAISS, RAGAS), multimodal LoRA fine-tuning (Qwen3-VL), and Azure MLOps (MLflow, Docker, Kubernetes). Built an agentic RAG system that raised answer correctness from 0.44 to 0.69, a claim-verified legal RAG system that lifted fully correct answers from 40 to 57 of 98 on a blind test set, and a video retention model reaching Spearman 0.70. Shipped a GenAI design platform on Azure Container Apps.`,
+  // Same as the resume file (15 Dec 2026).
+  summary: `AI/ML Engineer with about ${yearsWorked(experience)} years of experience building, evaluating, and deploying production generative AI, machine learning, and computer vision systems. Focused on LLM applications and AI agents (tool calling, MCP): agentic RAG (LangGraph, FAISS, RAGAS), multimodal LoRA fine-tuning (Qwen3-VL), and Azure MLOps (MLflow, Docker, Kubernetes), plus TensorRT inference optimization on NVIDIA Jetson. Built an agentic RAG system that raised answer correctness from 0.44 to 0.69, a claim-verified legal RAG system that lifted fully correct answers from 40 to 57 of 98 on a blind test set, and a video retention model reaching Spearman 0.70. Shipped a GenAI design platform on Azure Container Apps and deployed real-time object detection (96% mAP@0.5, under 50 ms).`,
   // Same order as the resume file. GRPHTE AI already appears under Experience.
   projects: ['agentic-rag', 'hook-lab', 'legal-bot'].flatMap((slug) => projects.filter((p) => p.slug === slug)),
   // The resume file's skills section, word for word. The home page Stack section keeps its own groups.

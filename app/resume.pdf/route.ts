@@ -7,13 +7,13 @@ import { certifications, education, experience, podcast, resume, site, socials, 
  */
 
 const PAGE: [number, number] = [595.28, 841.89]; // A4 in points
-const MARGIN = 42;
+const MARGIN = 36;
 const WIDTH = PAGE[0] - MARGIN * 2;
 const INK = rgb(17 / 255, 19 / 255, 24 / 255);
 const SOFT = rgb(59 / 255, 63 / 255, 72 / 255);
 const LINE = rgb(0.86, 0.87, 0.9);
-const BODY = 9.7;
-const LEAD = 12.6;
+const BODY = 9.4;
+const LEAD = 12.1;
 
 const display = (href: string) => href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
